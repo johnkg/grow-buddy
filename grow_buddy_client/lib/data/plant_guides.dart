@@ -584,8 +584,14 @@ const List<PlantGuide> plantGuides = [
     waterEveryDays: 3,
     daysToSellMin: 30,
     daysToSellMax: 90,
-    water: 'Water regularly; it likes moisture and warmth.',
-    soil: 'Rich, well-draining soil.',
+    careSource: (
+      species: 'Example — West Indian lemongrass (Cymbopogon citratus)',
+      publisher: 'Singapore NParks · Flora & Fauna Web',
+      url: 'https://www.nparks.gov.sg/florafaunaweb/flora/1/9/1918',
+      light: 'Choose a spot in full sun.',
+    ),
+    water: 'Water moderately to keep the soil moist.',
+    soil: 'Lemongrass prefers loam that drains well but tolerates many other soils.',
     timeToSell: 'Divisions: ~1-3 months to a sellable clump.',
     sellNote: 'Easy to divide, steady local demand for cooking.',
     steps: [

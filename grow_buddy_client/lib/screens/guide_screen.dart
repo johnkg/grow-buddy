@@ -117,7 +117,7 @@ class _GuideScreenState extends State<GuideScreen> {
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                         leading: _EmojiTile(g.emoji),
                         title: Text(g.name, style: Theme.of(context).textTheme.titleSmall),
-                        subtitle: Text('${g.difficulty} · ${g.timeToSell}'),
+                        subtitle: Text('${g.difficulty} · Est. ${g.timeToSell}'),
                         trailing: Chip(
                           label: Text(verdictLabel(fit.verdict)),
                           backgroundColor: bg,
@@ -154,7 +154,7 @@ class _SunSettings extends StatelessWidget {
           key: const PageStorageKey('guide-sun'),
           title: Text('${Store.instance.activeSpot.name}\nDirect afternoon sun: ${hrs.toStringAsFixed(1)} hrs/day'),
           subtitle: const Text(
-            'Best fit first. Estimates use direct sun hours and each plant’s heat sensitivity.',
+            'Estimated fit uses direct sun hours and assumed heat sensitivity. Sale times are rough estimates.',
           ),
           childrenPadding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
           children: [
@@ -349,6 +349,7 @@ class PlantDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final source = guide.careSource;
     final fit = checkFit(guide, Store.instance.sunHours);
     final (bg, fg) = verdictColors(context, fit.verdict);
     final hrs = Store.instance.sunHours;
@@ -362,6 +363,25 @@ class PlantDetailScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
         children: [
+          if (source != null) ...[
+            Text('Care guide', style: Theme.of(context).textTheme.titleLarge),
+            Text(source.species, style: Theme.of(context).textTheme.titleSmall),
+            const SizedBox(height: 12),
+            _section(context, 'Light', source.light),
+            _section(context, 'Water', guide.water),
+            _section(context, 'Soil', guide.soil),
+            Text(source.publisher, style: Theme.of(context).textTheme.titleSmall),
+            SelectableText(source.url, style: Theme.of(context).textTheme.bodySmall),
+            const SizedBox(height: 8),
+            const Text('This source covers light, water and soil only. Light guidance describes the whole day.'),
+            const Divider(height: 32),
+          ],
+          Text('Grow Buddy estimates', style: Theme.of(context).textTheme.titleMedium),
+          const Text(
+            'Afternoon sun ranges, heat tolerance, watering reminders and sale times '
+            'are rough estimates. Check the soil before watering.',
+          ),
+          const SizedBox(height: 8),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -393,9 +413,13 @@ class PlantDetailScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          _section(context, 'Water', guide.water),
-          _section(context, 'Soil', guide.soil),
-          _section(context, 'Time to sellable', guide.timeToSell),
+          if (source == null) ...[
+            const Text('General care notes · No source listed'),
+            const SizedBox(height: 8),
+            _section(context, 'Water', guide.water),
+            _section(context, 'Soil', guide.soil),
+          ],
+          _section(context, 'Estimated time to sell', guide.timeToSell),
           _section(context, 'Selling note', guide.sellNote),
           const SizedBox(height: 8),
           Text('How to start', style: Theme.of(context).textTheme.titleMedium),

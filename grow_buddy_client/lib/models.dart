@@ -1,3 +1,11 @@
+/// Attribution covers light, water and soil only.
+typedef CareSource = ({
+  String species,
+  String publisher,
+  String url,
+  String light,
+});
+
 class PlantGuide {
   final String id;
   final String name;
@@ -9,6 +17,7 @@ class PlantGuide {
   final int waterEveryDays; // typical days between waterings (general knowledge, not verified)
   final int daysToSellMin; // usual days from start to a sellable plant, low end
   final int daysToSellMax; // high end
+  final CareSource? careSource;
   final String water;
   final String soil;
   final String timeToSell;
@@ -27,6 +36,7 @@ class PlantGuide {
     required this.waterEveryDays,
     required this.daysToSellMin,
     required this.daysToSellMax,
+    this.careSource,
     required this.water,
     required this.soil,
     required this.timeToSell,

@@ -173,12 +173,14 @@ void main() {
     'calamansi': 'https://ati2.da.gov.ph/ati-4a/content/sites/default/files/2022-09/WEEDIBLES%20AND%20WEEDICINALS%20Plus%20Edible%20Flowers%20and%20More.pdf#page=76',
     'pechay': 'https://ati2.da.gov.ph/ati-7/content/sites/default/files/users/user16/PECHAY%20final_2.pdf#page=2',
     'gumamela': '$nparks/2/0/2095',
+    'lemongrass': '$nparks/1/9/1918',
     'jade': null,
   }.entries) {
     testWidgets('search to care details for ${entry.key}', (tester) async {
       await _boot(tester);
       final guide = guideById(entry.key)!;
-      await tester.enterText(find.byType(TextField), guide.name);
+      final query = entry.key == 'lemongrass' ? 'tanglad' : guide.name;
+      await tester.enterText(find.byType(TextField), query);
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(ListTile, guide.name));
       await tester.pumpAndSettle();

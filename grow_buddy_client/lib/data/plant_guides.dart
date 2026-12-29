@@ -255,8 +255,14 @@ const List<PlantGuide> plantGuides = [
     waterEveryDays: 3,
     daysToSellMin: 180,
     daysToSellMax: 365,
-    water: 'Regular deep watering; do not let the pot dry out completely.',
-    soil: 'Rich, well-draining mix with compost.',
+    careSource: (
+      species: 'Citrus microcarpa',
+      publisher: 'Philippine DA · Agricultural Training Institute IV-A · Weedibles, p. 76',
+      url: 'https://ati2.da.gov.ph/ati-4a/content/sites/default/files/2022-09/WEEDIBLES%20AND%20WEEDICINALS%20Plus%20Edible%20Flowers%20and%20More.pdf#page=76',
+      light: 'Choose a location in full sun.',
+    ),
+    water: 'Check the surface of the soil. If it is still moist, wait until the top layer dries before watering.',
+    soil: 'For soil fertility, the author gives vermicast (worm castings) as one example of a fertilizer.',
     timeToSell: 'Seedlings take months; fruiting plants can take 1-2 years.',
     sellNote: 'Higher-value but slow. Buy young grafted plants if you want to sell sooner.',
     steps: [

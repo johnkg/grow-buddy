@@ -170,6 +170,7 @@ void main() {
     'basil': '$nparks/6/6/6695',
     'mint': '$nparks/4/9/4946',
     'sili': '$nparks/6/5/6522',
+    'calamansi': 'https://ati2.da.gov.ph/ati-4a/content/sites/default/files/2022-09/WEEDIBLES%20AND%20WEEDICINALS%20Plus%20Edible%20Flowers%20and%20More.pdf#page=76',
     'jade': null,
   }.entries) {
     testWidgets('search to care details for ${entry.key}', (tester) async {
@@ -188,9 +189,11 @@ void main() {
         expect(find.byType(SelectableText), findsNothing);
       } else {
         final tropical = entry.value!.startsWith(nparks);
-        final publisher = tropical
-            ? 'Singapore NParks · Flora & Fauna Web'
-            : 'NC State Extension · Plant Toolbox';
+        final publisher = switch (entry.key) {
+          'calamansi' => 'Philippine DA · Agricultural Training Institute IV-A · Weedibles, p. 76',
+          _ when tropical => 'Singapore NParks · Flora & Fauna Web',
+          _ => 'NC State Extension · Plant Toolbox',
+        };
         expect(find.text(publisher), findsOneWidget);
         if (tropical) {
           expect(find.textContaining('Example —'), findsOneWidget);

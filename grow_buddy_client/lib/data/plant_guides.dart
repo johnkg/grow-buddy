@@ -230,8 +230,14 @@ const List<PlantGuide> plantGuides = [
     waterEveryDays: 1,
     daysToSellMin: 30,
     daysToSellMax: 45,
-    water: 'Keep evenly moist; do not let it dry out.',
-    soil: 'Loose, rich soil with compost.',
+    careSource: (
+      species: 'Brassica rapa · Seedling and transplant care',
+      publisher: 'Philippine DA · Agricultural Training Institute VII · Pechay Production Guide, p. 2',
+      url: 'https://ati2.da.gov.ph/ati-7/content/sites/default/files/users/user16/PECHAY%20final_2.pdf#page=2',
+      light: 'Shelter seedlings from intense sun. Gradually increase their sun exposure before transplanting.',
+    ),
+    water: 'Water seedlings in the morning or afternoon. Water again as soon as you transplant them.',
+    soil: 'Use soil rich in organic matter, such as sandy loam or clay loam.',
     timeToSell: 'About 30-45 days from sowing for harvest.',
     sellNote: 'Fast crop. Good for quick learning cycles.',
     steps: [
@@ -287,8 +293,14 @@ const List<PlantGuide> plantGuides = [
     waterEveryDays: 2,
     daysToSellMin: 60,
     daysToSellMax: 120,
-    water: 'Water regularly; it likes moisture but not standing water.',
-    soil: 'Rich, well-draining soil.',
+    careSource: (
+      species: 'Example — Hibiscus × rosa-sinensis cultivars',
+      publisher: 'Singapore NParks · Flora & Fauna Web',
+      url: 'https://www.nparks.gov.sg/florafaunaweb/flora/2/0/2095',
+      light: 'Choose a spot in full sun.',
+    ),
+    water: 'Water moderately to keep the soil moist.',
+    soil: 'Choose fertile loam that allows excess water to drain away.',
     timeToSell: 'Rooted cuttings: ~2-4 months; flowering plants a bit longer.',
     sellNote: 'Colorful varieties sell well when flowering.',
     steps: [

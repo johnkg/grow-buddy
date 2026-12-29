@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grow_buddy/backup.dart';
@@ -7,11 +8,9 @@ import 'package:grow_buddy/models.dart';
 import 'package:grow_buddy/store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-Future<void> _boot(WidgetTester tester) async {
-  SharedPreferences.setMockInitialValues({});
+Future<void> _boot(WidgetTester tester, {Map<String, Object> prefs = const {}}) async {
+  SharedPreferences.setMockInitialValues(prefs);
   await Store.instance.load();
-  Store.instance.plants.clear();
-  Store.instance.sales.clear();
   tester.view.physicalSize = const Size(800, 1400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -59,8 +58,79 @@ Future<void> _openSettings(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('legacy spot, switching, persistence and backup restore', (tester) async {
+    final plants = jsonEncode([_plant().toJson()]);
+    final sales = jsonEncode([
+      Sale(id: 's', item: 'Pot', qty: 1, unitPrice: 10, cost: 3,
+          date: '2026-10-01T00:00:00.000').toJson(),
+    ]);
+    await _boot(tester, prefs: {'sunHours': 3.5, 'plants': plants, 'sales': sales});
+    final store = Store.instance;
+    expect(store.spots.single.name, 'My spot');
+    expect(store.sunHours, 3.5);
+
+    Future<void> tap(Finder finder) async {
+      await tester.ensureVisible(finder);
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    await tap(find.textContaining('Direct afternoon sun:'));
+    await tap(find.text('Add spot'));
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.first, ' MY SPOT ');
+    await tap(find.text('Save spot'));
+    expect(find.text('Choose a different name'), findsOneWidget);
+    await tester.enterText(fields.first, 'Deck');
+    await tester.enterText(fields.at(1), 'Awning');
+    await tester.enterText(fields.at(2), 'Warm wall');
+    await tester.drag(find.byType(Slider).last, const Offset(800, 0));
+    await tester.pumpAndSettle();
+    await tap(find.text('Save spot'));
+    expect(find.text('Shade: Awning'), findsOneWidget);
+    expect(find.text('Heat: Warm wall'), findsOneWidget);
+    expect(store.sunHours, 8);
+    await tap(find.text('Deck'));
+    await tap(find.text('My spot').last);
+    expect(store.sunHours, 3.5);
+    await tap(find.text('Edit spot'));
+    await tester.enterText(fields.first, 'Garden');
+    await tap(find.text('Save spot'));
+    await store.load();
+    expect(store.activeSpot.name, 'Garden');
+    expect(store.spots.last.hours, 8);
+    expect(store.plants.single.nickname, 'Potty');
+    expect(store.sales.single.id, 's');
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('plants'), plants);
+    expect(prefs.getString('sales'), sales);
+
+    final saved = store.exportBackup().encode();
+    final legacy = jsonDecode(saved) as Map<String, dynamic>;
+    legacy.remove('growingSpots');
+    await store.restore(Backup.decode(jsonEncode(legacy)));
+    await tester.pumpAndSettle();
+    expect(store.spots.single.hours, 3.5);
+    await store.restore(Backup.decode(saved));
+    await tester.pumpAndSettle();
+    await store.load();
+    expect(store.activeSpot.name, 'Garden');
+    expect(store.spots.last.heat, 'Warm wall');
+    expect(store.spots.last.shade, 'Awning');
+    expect(store.plants.single.nickname, 'Potty');
+    expect(store.sales.single.id, 's');
+  });
+
+  test('invalid growing spots cannot be imported', () {
+    final backup = Backup(plants: [], sales: [], sunHours: 4);
+    final doc = jsonDecode(backup.encode()) as Map<String, dynamic>;
+    doc['growingSpots'] = [{'name': 'Deck', 'hours': 9}];
+    expect(() => Backup.decode(jsonEncode(doc)), throwsFormatException);
+  });
+
   testWidgets('guide filters names and ranks by saved afternoon sun', (tester) async {
     await _boot(tester);
+    expect(Store.instance.spots.single.hours, 4);
     final search = find.byType(TextField);
     await tester.enterText(search, '  SANSEVIERIA ');
     await tester.pumpAndSettle();

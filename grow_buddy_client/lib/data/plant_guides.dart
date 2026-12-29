@@ -642,8 +642,14 @@ const List<PlantGuide> plantGuides = [
     waterEveryDays: 3,
     daysToSellMin: 60,
     daysToSellMax: 120,
-    water: 'Keep moist; tolerates wet feet better than most.',
-    soil: 'Rich, moisture-retentive soil.',
+    careSource: (
+      species: 'Pandanus amaryllifolius',
+      publisher: 'Singapore NParks · Flora & Fauna Web',
+      url: 'https://www.nparks.gov.sg/florafaunaweb/flora/2/2/2299',
+      light: 'Choose a spot with partial shade or full sun.',
+    ),
+    water: 'Water enough to keep the soil moist.',
+    soil: 'Use fertile loam that lets excess water drain away.',
     timeToSell: 'Suckers: ~2-4 months.',
     sellNote: 'Steady local demand. Propagate from rooted suckers.',
     steps: [
@@ -668,8 +674,14 @@ const List<PlantGuide> plantGuides = [
     waterEveryDays: 1,
     daysToSellMin: 21,
     daysToSellMax: 35,
-    water: 'Keep soil constantly wet; it likes very moist or even flooded conditions.',
-    soil: 'Rich, moist soil.',
+    careSource: (
+      species: 'Ipomoea aquatica',
+      publisher: 'Singapore NParks · Flora & Fauna Web',
+      url: 'https://www.nparks.gov.sg/florafaunaweb/flora/1/4/1422',
+      light: 'Choose a spot in full sun.',
+    ),
+    water: 'Give kangkong plenty of water to keep the soil wet.',
+    soil: 'Kangkong tolerates waterlogged soil.',
     timeToSell: 'About 3-5 weeks to first harvest.',
     sellNote: 'Fast and cheap; regrows after cutting. Good for market-style bundles.',
     steps: [

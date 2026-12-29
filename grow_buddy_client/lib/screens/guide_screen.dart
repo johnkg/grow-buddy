@@ -373,7 +373,7 @@ class PlantDetailScreen extends StatelessWidget {
             Text(source.publisher, style: Theme.of(context).textTheme.titleSmall),
             SelectableText(source.url, style: Theme.of(context).textTheme.bodySmall),
             const SizedBox(height: 8),
-            const Text('This source covers light, water and soil only. Light guidance describes the whole day.'),
+            const Text('This source covers light, water and soil only. The afternoon sun rating below is a separate app estimate.'),
             const Divider(height: 32),
           ],
           Text('Grow Buddy estimates', style: Theme.of(context).textTheme.titleMedium),

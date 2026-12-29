@@ -119,8 +119,9 @@ class _SettingsDialogState extends State<_SettingsDialog> {
           title: const Text('Replace your data?'),
           content: Text(
             'This backup has ${b.plants.length} plants and ${b.sales.length} sales. '
+            'It contains ${b.spots.length} growing spot(s). '
             'The ${Store.instance.plants.length} plants and ${Store.instance.sales.length} sales '
-            'on this device will be replaced.',
+            'and all growing spots on this device will be replaced.',
           ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
@@ -177,7 +178,7 @@ class _SettingsDialogState extends State<_SettingsDialog> {
             Text('Backup', style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: 4),
             const Text(
-              'Your plants and sales are stored only on this device (in the browser on the web). '
+              'Your plants, sales and growing spots are stored only on this device (in the browser on the web). '
               'Clearing browser data or switching phones loses them, so export a backup now and then.',
             ),
             const SizedBox(height: 8),

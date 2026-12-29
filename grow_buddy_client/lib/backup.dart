@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'models.dart';
+import 'spot.dart';
 
 /// Everything the user entered, as one JSON document. The server URL and app token are
 /// left out on purpose: the token is a secret and the URL is per-device.
@@ -11,11 +12,14 @@ class Backup {
 
   final List<MyPlant> plants;
   final List<Sale> sales;
-  final double sunHours;
+  final List<GrowingSpot> spots;
+  double get sunHours => spots.first.hours;
   final String exportedAt;
 
-  Backup({required this.plants, required this.sales, required this.sunHours, String? exportedAt})
-      : exportedAt = exportedAt ?? DateTime.now().toIso8601String();
+  Backup({required this.plants, required this.sales, required double sunHours,
+      List<GrowingSpot>? spots, String? exportedAt})
+      : spots = spots ?? GrowingSpot.decode(null, sunHours),
+        exportedAt = exportedAt ?? DateTime.now().toIso8601String();
 
   String get fileName => 'grow-buddy-backup-${exportedAt.substring(0, 10)}.json';
 
@@ -24,6 +28,7 @@ class Backup {
         'version': currentVersion,
         'exportedAt': exportedAt,
         'sunHours': sunHours,
+        'growingSpots': spots,
         'plants': plants.map((p) => p.toJson()).toList(),
         'sales': sales.map((s) => s.toJson()).toList(),
       });
@@ -44,6 +49,7 @@ class Backup {
       throw const FormatException('This backup is from a newer Grow Buddy. Update the app first.');
     }
     try {
+      final hours = (doc['sunHours'] as num?)?.toDouble() ?? 4;
       return Backup(
         plants: (doc['plants'] as List)
             .map((e) => MyPlant.fromJson(e as Map<String, dynamic>))
@@ -51,7 +57,8 @@ class Backup {
         sales: (doc['sales'] as List)
             .map((e) => Sale.fromJson(e as Map<String, dynamic>))
             .toList(),
-        sunHours: (doc['sunHours'] as num?)?.toDouble() ?? 4,
+        sunHours: hours,
+        spots: GrowingSpot.decode(doc['growingSpots'], hours),
         exportedAt: doc['exportedAt'] as String?,
       );
     } on TypeError {

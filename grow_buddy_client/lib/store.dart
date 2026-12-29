@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'backup.dart';
 import 'models.dart';
+import 'spot.dart';
 
 /// Local-only storage (browser localStorage on web, prefs on mobile).
 class Store extends ChangeNotifier {
@@ -12,7 +13,11 @@ class Store extends ChangeNotifier {
   late SharedPreferences _prefs;
   List<MyPlant> plants = [];
   List<Sale> sales = [];
-  double sunHours = 4; // direct afternoon sun hours at the growing spot
+  List<GrowingSpot> _spots = [const GrowingSpot('My spot', 4)];
+  List<GrowingSpot> get spots => List.unmodifiable(_spots);
+  GrowingSpot get activeSpot => _spots.first;
+  double get sunHours => activeSpot.hours;
+  set sunHours(double value) => _spots[0] = activeSpot.withHours(value);
   String serverUrl = 'http://localhost:8787'; // Grow Buddy backend
   String appToken = ''; // optional shared secret for the backend
 
@@ -20,7 +25,13 @@ class Store extends ChangeNotifier {
     _prefs = await SharedPreferences.getInstance();
     plants = _decode(_prefs.getString('plants'), MyPlant.fromJson);
     sales = _decode(_prefs.getString('sales'), Sale.fromJson);
-    sunHours = _prefs.getDouble('sunHours') ?? 4;
+    final legacy = _prefs.getDouble('sunHours') ?? 4;
+    final raw = _prefs.getString('growingSpots');
+    try {
+      _spots = GrowingSpot.decode(raw == null ? null : jsonDecode(raw), legacy);
+    } on FormatException {
+      _spots = GrowingSpot.decode(null, legacy.clamp(0, 8).toDouble());
+    }
     serverUrl = _prefs.getString('serverUrl') ?? 'http://localhost:8787';
     appToken = _prefs.getString('appToken') ?? '';
   }
@@ -34,15 +45,32 @@ class Store extends ChangeNotifier {
   Future<void> _save() async {
     await _prefs.setString('plants', jsonEncode(plants.map((p) => p.toJson()).toList()));
     await _prefs.setString('sales', jsonEncode(sales.map((s) => s.toJson()).toList()));
-    await _prefs.setDouble('sunHours', sunHours);
+    await _saveSpots();
     await _prefs.setString('serverUrl', serverUrl);
     await _prefs.setString('appToken', appToken);
     notifyListeners();
   }
 
+  Future<void> _saveSpots() async {
+    final hours = sunHours;
+    await Future.wait([
+      _prefs.setString('growingSpots', jsonEncode(_spots)),
+      _prefs.setDouble('sunHours', hours),
+    ]);
+  }
+
+  Future<void> selectSpot(GrowingSpot spot, {bool replaceActive = false}) async {
+    if (replaceActive) _spots.removeAt(0);
+    _spots.remove(spot);
+    _spots.insert(0, spot);
+    await _saveSpots();
+    notifyListeners();
+  }
+
   Future<void> setSunHours(double v) async {
     sunHours = v;
-    await _save();
+    await _saveSpots();
+    notifyListeners();
   }
 
   Future<void> setServer(String url, String token) async {
@@ -76,13 +104,13 @@ class Store extends ChangeNotifier {
     await _save();
   }
 
-  Backup exportBackup() => Backup(plants: plants, sales: sales, sunHours: sunHours);
+  Backup exportBackup() => Backup(plants: plants, sales: sales, sunHours: sunHours, spots: spots);
 
-  /// Replaces all plants, sales and the sun-hours setting.
+  /// Replaces all plants, sales and growing spots.
   Future<void> restore(Backup b) async {
     plants = b.plants;
     sales = b.sales;
-    sunHours = b.sunHours;
+    _spots = List.of(b.spots);
     await _save();
   }
 

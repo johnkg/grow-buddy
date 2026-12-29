@@ -59,6 +59,38 @@ Future<void> _openSettings(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('guide filters names and ranks by saved afternoon sun', (tester) async {
+    await _boot(tester);
+    final search = find.byType(TextField);
+    await tester.enterText(search, '  SANSEVIERIA ');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Snake plant'), findsOneWidget);
+    expect(find.text('Aloe vera'), findsNothing);
+    await tester.enterText(search, 'nonexistent');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('No plants found'), findsOneWidget);
+    await tester.tap(find.byTooltip('Clear search'));
+    await tester.pumpAndSettle();
+    expect(find.text('Aloe vera'), findsOneWidget);
+
+    await tester.tap(find.textContaining('Direct afternoon sun:'));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(Slider), const Offset(-800, 0));
+    await tester.pumpAndSettle();
+    await Store.instance.load();
+    expect(Store.instance.sunHours, 0);
+    final topResult = plantGuides.firstWhere(
+      (g) => checkFit(g, 0).verdict == Verdict.good,
+    );
+    final results = find.byWidgetPredicate(
+      (widget) => widget is ListTile && widget.trailing is Chip,
+    );
+    expect(
+      find.descendant(of: results.first, matching: find.text(topResult.name)),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('guide -> start growing -> shows in My plants -> add log',
       (tester) async {
     await _boot(tester);

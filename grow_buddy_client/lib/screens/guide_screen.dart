@@ -30,8 +30,28 @@ String verdictLabel(Verdict v) {
   }
 }
 
-class GuideScreen extends StatelessWidget {
+class GuideScreen extends StatefulWidget {
   const GuideScreen({super.key});
+
+  @override
+  State<GuideScreen> createState() => _GuideScreenState();
+}
+
+class _GuideScreenState extends State<GuideScreen> {
+  final _search = TextEditingController();
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _refreshSearch() {
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+    setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -39,46 +59,54 @@ class GuideScreen extends StatelessWidget {
       listenable: Store.instance,
       builder: (context, _) {
         final hrs = Store.instance.sunHours;
+        final query = _search.text.trim().toLowerCase();
+        final matches = [
+          for (final guide in plantGuides)
+            if (guide.name.toLowerCase().contains(query))
+              (guide: guide, fit: checkFit(guide, hrs)),
+        ];
+        // Keep the original guide order within each verdict.
+        final ranked = [
+          for (final verdict in [Verdict.good, Verdict.maybe, Verdict.poor])
+            ...matches.where((item) => item.fit.verdict == verdict),
+        ];
+
         return Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-              child: Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Direct afternoon sun at my spot: ${hrs.toStringAsFixed(1)} hrs/day',
-                        style: Theme.of(context).textTheme.titleSmall,
-                      ),
-                      const SizedBox(height: 12),
-                      SunBand(sunHours: hrs),
-                      Slider(
-                        value: hrs,
-                        min: 0,
-                        max: 8,
-                        divisions: 16,
-                        label: '${hrs.toStringAsFixed(1)} hrs',
-                        onChanged: (v) => Store.instance.setSunHours(v),
-                      ),
-                      Text(
-                        'Count hours when sun actually hits the plant directly, not just bright shade.',
-                        style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                      ),
-                    ],
-                  ),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: TextField(
+                controller: _search,
+                textInputAction: TextInputAction.search,
+                onChanged: (_) => _refreshSearch(),
+                decoration: InputDecoration(
+                  labelText: 'Search by plant name',
+                  prefixIcon: const Icon(Icons.search),
+                  suffixIcon: _search.text.isEmpty
+                      ? null
+                      : IconButton(
+                          tooltip: 'Clear search',
+                          icon: const Icon(Icons.clear),
+                          onPressed: () {
+                            _search.clear();
+                            _refreshSearch();
+                          },
+                        ),
                 ),
               ),
             ),
             Expanded(
               child: ListView.builder(
-                itemCount: plantGuides.length,
+                controller: _scroll,
+                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                itemCount: ranked.isEmpty ? 2 : ranked.length + 1,
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
                 itemBuilder: (context, i) {
-                  final g = plantGuides[i];
-                  final fit = checkFit(g, hrs);
+                  if (i == 0) return _SunSettings(hrs: hrs);
+                  if (ranked.isEmpty) {
+                    return const Center(child: Text('No plants found. Try another name.'));
+                  }
+                  final (guide: g, :fit) = ranked[i - 1];
                   final (bg, fg) = verdictColors(context, fit.verdict);
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 10),
@@ -108,6 +136,43 @@ class GuideScreen extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+class _SunSettings extends StatelessWidget {
+  final double hrs;
+  const _SunSettings({required this.hrs});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Card(
+        child: ExpansionTile(
+          key: const PageStorageKey('guide-sun'),
+          title: Text('Direct afternoon sun: ${hrs.toStringAsFixed(1)} hrs/day'),
+          subtitle: const Text(
+            'Best fit first. Estimates use direct sun hours and each plant’s heat sensitivity.',
+          ),
+          childrenPadding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+          children: [
+            SunBand(sunHours: hrs),
+            Slider(
+              value: hrs,
+              min: 0,
+              max: 8,
+              divisions: 16,
+              label: '${hrs.toStringAsFixed(1)} hrs',
+              onChanged: Store.instance.setSunHours,
+            ),
+            const Text(
+              'Count only direct sunlight, excluding bright shade. '
+              'These general estimates do not account for local temperature or wind.',
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

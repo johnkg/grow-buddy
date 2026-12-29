@@ -161,10 +161,15 @@ void main() {
     );
   });
 
+  const extension = 'https://plants.ces.ncsu.edu/plants';
+  const nparks = 'https://www.nparks.gov.sg/florafaunaweb/flora';
   for (final entry in {
-    'sansevieria': 'dracaena-trifasciata',
-    'aloe': 'aloe-vera',
-    'pothos': 'epipremnum-aureum',
+    'sansevieria': '$extension/dracaena-trifasciata/',
+    'aloe': '$extension/aloe-vera/',
+    'pothos': '$extension/epipremnum-aureum/',
+    'basil': '$nparks/6/6/6695',
+    'mint': '$nparks/4/9/4946',
+    'sili': '$nparks/6/5/6522',
     'jade': null,
   }.entries) {
     testWidgets('search to care details for ${entry.key}', (tester) async {
@@ -182,10 +187,17 @@ void main() {
         expect(find.text('General care notes · No source listed'), findsOneWidget);
         expect(find.byType(SelectableText), findsNothing);
       } else {
-        expect(find.text('NC State Extension · Plant Toolbox'), findsOneWidget);
+        final tropical = entry.value!.startsWith(nparks);
+        final publisher = tropical
+            ? 'Singapore NParks · Flora & Fauna Web'
+            : 'NC State Extension · Plant Toolbox';
+        expect(find.text(publisher), findsOneWidget);
+        if (tropical) {
+          expect(find.textContaining('Example —'), findsOneWidget);
+        }
         expect(find.text(guide.careSource!.light), findsOneWidget);
         expect(tester.widget<SelectableText>(find.byType(SelectableText)).data,
-            'https://plants.ces.ncsu.edu/plants/${entry.value}/');
+            entry.value);
         expect(find.textContaining('This source covers'), findsOneWidget);
       }
     });

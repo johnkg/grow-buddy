@@ -158,7 +158,7 @@ class _SunSettings extends StatelessWidget {
           ),
           childrenPadding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
           children: [
-            const _SpotControls(),
+            _SpotControls(spot: Store.instance.activeSpot),
             SunBand(sunHours: hrs),
             Slider(
               value: hrs,
@@ -180,7 +180,8 @@ class _SunSettings extends StatelessWidget {
 }
 
 class _SpotControls extends StatelessWidget {
-  const _SpotControls();
+  final GrowingSpot spot;
+  const _SpotControls({required this.spot});
 
   Future<void> _edit(BuildContext context, GrowingSpot? original) async {
     final spot = await showDialog<GrowingSpot>(
@@ -195,7 +196,6 @@ class _SpotControls extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final store = Store.instance;
-    final spot = store.activeSpot;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

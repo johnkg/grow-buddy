@@ -161,6 +161,36 @@ void main() {
     );
   });
 
+  for (final entry in {
+    'sansevieria': 'dracaena-trifasciata',
+    'aloe': 'aloe-vera',
+    'pothos': 'epipremnum-aureum',
+    'jade': null,
+  }.entries) {
+    testWidgets('search to care details for ${entry.key}', (tester) async {
+      await _boot(tester);
+      final guide = guideById(entry.key)!;
+      await tester.enterText(find.byType(TextField), guide.name);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(guide.name));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Grow Buddy estimates'), findsOneWidget);
+      expect(find.text(guide.water), findsOneWidget);
+      expect(find.text(guide.soil), findsOneWidget);
+      if (entry.value == null) {
+        expect(find.text('General care notes · No source listed'), findsOneWidget);
+        expect(find.byType(SelectableText), findsNothing);
+      } else {
+        expect(find.text('NC State Extension · Plant Toolbox'), findsOneWidget);
+        expect(find.text(guide.careSource!.light), findsOneWidget);
+        expect(tester.widget<SelectableText>(find.byType(SelectableText)).data,
+            'https://plants.ces.ncsu.edu/plants/${entry.value}/');
+        expect(find.textContaining('This source covers'), findsOneWidget);
+      }
+    });
+  }
+
   testWidgets('guide -> start growing -> shows in My plants -> add log',
       (tester) async {
     await _boot(tester);

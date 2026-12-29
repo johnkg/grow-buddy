@@ -158,7 +158,7 @@ void main() {
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
     await tester.enterText(
-        find.byType(TextField).first, 'http://example.test:8787');
+        find.widgetWithText(TextField, 'Server URL'), 'http://example.test:8787');
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(Store.instance.serverUrl, 'http://example.test:8787');

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../data/plant_guides.dart';
 import '../models.dart';
 import '../store.dart';
+import '../spot.dart';
 import '../theme.dart';
 import '../widgets/sun_band.dart';
 import '../widgets/text_prompt_dialog.dart';
@@ -151,12 +152,13 @@ class _SunSettings extends StatelessWidget {
       child: Card(
         child: ExpansionTile(
           key: const PageStorageKey('guide-sun'),
-          title: Text('Direct afternoon sun: ${hrs.toStringAsFixed(1)} hrs/day'),
+          title: Text('${Store.instance.activeSpot.name}\nDirect afternoon sun: ${hrs.toStringAsFixed(1)} hrs/day'),
           subtitle: const Text(
             'Best fit first. Estimates use direct sun hours and each plant’s heat sensitivity.',
           ),
           childrenPadding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
           children: [
+            const _SpotControls(),
             SunBand(sunHours: hrs),
             Slider(
               value: hrs,
@@ -173,6 +175,129 @@ class _SunSettings extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _SpotControls extends StatelessWidget {
+  const _SpotControls();
+
+  Future<void> _edit(BuildContext context, GrowingSpot? original) async {
+    final spot = await showDialog<GrowingSpot>(
+      context: context,
+      builder: (_) => _SpotDialog(original: original),
+    );
+    if (spot != null) {
+      await Store.instance.selectSpot(spot, replaceActive: original != null);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final store = Store.instance;
+    final spot = store.activeSpot;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (store.spots.length > 1)
+          DropdownButton<GrowingSpot>(
+            isExpanded: true,
+            value: spot,
+            onChanged: (value) {
+              if (value != null) store.selectSpot(value);
+            },
+            items: [
+              for (final entry in store.spots)
+                DropdownMenuItem(
+                  value: entry,
+                  child: Text(entry.name, overflow: TextOverflow.ellipsis),
+                ),
+            ],
+          ),
+        Wrap(
+          children: [
+            TextButton(onPressed: () => _edit(context, spot), child: const Text('Edit spot')),
+            TextButton(onPressed: () => _edit(context, null), child: const Text('Add spot')),
+          ],
+        ),
+        if (spot.shade.isNotEmpty) Text('Shade: ${spot.shade}'),
+        if (spot.heat.isNotEmpty) Text('Heat: ${spot.heat}'),
+        const SizedBox(height: 12),
+      ],
+    );
+  }
+}
+
+class _SpotDialog extends StatefulWidget {
+  final GrowingSpot? original;
+  const _SpotDialog({required this.original});
+
+  @override
+  State<_SpotDialog> createState() => _SpotDialogState();
+}
+
+class _SpotDialogState extends State<_SpotDialog> {
+  final _form = GlobalKey<FormState>();
+  late double _hours = widget.original?.hours ?? Store.instance.sunHours;
+  String _name = '', _shade = '', _heat = '';
+
+  void _save() {
+    if (!_form.currentState!.validate()) return;
+    _form.currentState!.save();
+    Navigator.pop(context, GrowingSpot(_name, _hours, shade: _shade, heat: _heat));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final original = widget.original;
+    return AlertDialog(
+      scrollable: true,
+      title: Text(original == null ? 'New growing spot' : 'Edit growing spot'),
+      content: Form(
+        key: _form,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextFormField(
+              initialValue: original?.name,
+              decoration: const InputDecoration(labelText: 'Spot name'),
+              validator: (value) {
+                final name = value!.trim().toLowerCase();
+                if (name.isEmpty) return 'Enter a name';
+                if (Store.instance.spots.any((s) => s != original && s.name.toLowerCase() == name)) {
+                  return 'Choose a different name';
+                }
+                return null;
+              },
+              onSaved: (value) => _name = value!.trim(),
+            ),
+            const SizedBox(height: 12),
+            Text('Direct afternoon sun: ${_hours.toStringAsFixed(1)} hrs/day'),
+            Slider(
+              min: 0,
+              max: 8,
+              divisions: 16,
+              value: _hours,
+              onChanged: (value) => setState(() => _hours = value),
+            ),
+            const Text('Shade and heat notes are for your reference only. They do not affect ranking.'),
+            TextFormField(
+              initialValue: original?.shade,
+              decoration: const InputDecoration(labelText: 'Shade notes'),
+              onSaved: (value) => _shade = value!.trim(),
+            ),
+            TextFormField(
+              initialValue: original?.heat,
+              decoration: const InputDecoration(labelText: 'Heat notes'),
+              onSaved: (value) => _heat = value!.trim(),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+        FilledButton(onPressed: _save, child: const Text('Save spot')),
+      ],
     );
   }
 }

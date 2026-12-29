@@ -172,7 +172,7 @@ void main() {
       final guide = guideById(entry.key)!;
       await tester.enterText(find.byType(TextField), guide.name);
       await tester.pumpAndSettle();
-      await tester.tap(find.text(guide.name));
+      await tester.tap(find.widgetWithText(ListTile, guide.name));
       await tester.pumpAndSettle();
 
       expect(find.text('Grow Buddy estimates'), findsOneWidget);

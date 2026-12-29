@@ -174,12 +174,18 @@ void main() {
     'pechay': 'https://ati2.da.gov.ph/ati-7/content/sites/default/files/users/user16/PECHAY%20final_2.pdf#page=2',
     'gumamela': '$nparks/2/0/2095',
     'lemongrass': '$nparks/1/9/1918',
+    'pandan': '$nparks/2/2/2299',
+    'kangkong': '$nparks/1/4/1422',
     'jade': null,
   }.entries) {
     testWidgets('search to care details for ${entry.key}', (tester) async {
       await _boot(tester);
       final guide = guideById(entry.key)!;
-      final query = entry.key == 'lemongrass' ? 'tanglad' : guide.name;
+      final query = switch (entry.key) {
+        'lemongrass' => 'tanglad',
+        'kangkong' => 'water spinach',
+        _ => guide.name,
+      };
       await tester.enterText(find.byType(TextField), query);
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(ListTile, guide.name));
@@ -200,7 +206,13 @@ void main() {
           _ => 'NC State Extension · Plant Toolbox',
         };
         expect(find.text(publisher), findsOneWidget);
-        if (tropical) {
+        if (entry.key == 'pandan') {
+          expect(find.text('Pandanus amaryllifolius'), findsOneWidget);
+          expect(find.textContaining('excess water drain away'), findsOneWidget);
+        } else if (entry.key == 'kangkong') {
+          expect(find.text('Ipomoea aquatica'), findsOneWidget);
+          expect(find.text('Kangkong tolerates waterlogged soil.'), findsOneWidget);
+        } else if (tropical) {
           expect(find.textContaining('Example —'), findsOneWidget);
         }
         expect(find.text(guide.careSource!.light), findsOneWidget);

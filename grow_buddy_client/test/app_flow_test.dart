@@ -186,6 +186,8 @@ void main() {
     'zz': '$extension/zamioculcas-zamiifolia/',
     'spider': '$extension/chlorophytum-comosum/',
     'peacelily': '$extension/spathiphyllum/',
+    'philodendron': '$extension/philodendron-hederaceum/',
+    'monstera': '$extension/monstera-deliciosa/',
     'cactus': null,
   }.entries) {
     testWidgets('search to care details for ${entry.key}', (tester) async {
@@ -200,6 +202,8 @@ void main() {
         'okra' => 'okra',
         'jade' => 'JADE',
         'zz' => 'zz',
+        'philodendron' => 'HEARTLEAF',
+        'monstera' => 'deliciosa',
         'spider' => 'SPIDER',
         'peacelily' => 'peace',
         'lettuce' => 'LETT',
@@ -263,6 +267,12 @@ void main() {
         } else if (entry.key == 'peacelily') {
           expect(find.text('Spathiphyllum'), findsOneWidget);
           expect(find.textContaining('partial to deep shade'), findsOneWidget);
+        } else if (entry.key == 'philodendron') {
+          expect(find.text('Philodendron hederaceum'), findsOneWidget);
+          expect(find.textContaining('tolerates lower light'), findsOneWidget);
+        } else if (entry.key == 'monstera') {
+          expect(find.text('Swiss cheese plant (Monstera deliciosa)'), findsOneWidget);
+          expect(find.textContaining('Variegated plants need more light'), findsOneWidget);
         } else if (tropical) {
           expect(find.textContaining('Example —'), findsOneWidget);
         }

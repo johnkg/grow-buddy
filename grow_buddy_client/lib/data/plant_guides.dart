@@ -705,8 +705,14 @@ const List<PlantGuide> plantGuides = [
     waterEveryDays: 7,
     daysToSellMin: 60,
     daysToSellMax: 120,
-    water: 'Drought-tolerant once established; avoid waterlogging.',
-    soil: 'Well-draining soil.',
+    careSource: (
+      species: 'Moringa oleifera',
+      publisher: 'Singapore NParks · Flora & Fauna Web',
+      url: 'https://www.nparks.gov.sg/florafaunaweb/flora/3/0/3034',
+      light: 'Choose a spot in full sun.',
+    ),
+    water: 'Water moderately. Malunggay can tolerate dry periods.',
+    soil: 'Choose fertile soil that drains freely.',
     timeToSell: 'Cuttings: ~2-4 months to a sellable potted plant.',
     sellNote: 'Fast-growing; potted cuttings sell steadily for home gardens.',
     steps: [
@@ -731,8 +737,14 @@ const List<PlantGuide> plantGuides = [
     waterEveryDays: 2,
     daysToSellMin: 28,
     daysToSellMax: 42,
-    water: 'Water regularly; keep soil evenly moist.',
-    soil: 'Rich soil with compost.',
+    careSource: (
+      species: 'Solanum melongena',
+      publisher: 'Singapore NParks · Flora & Fauna Web',
+      url: 'https://www.nparks.gov.sg/florafaunaweb/flora/2/4/2459',
+      light: 'Choose a spot in full sun.',
+    ),
+    water: 'Eggplant needs a moderate amount of water.',
+    soil: 'Choose sandy loam with good drainage.',
     timeToSell: 'Seedlings: ~4-6 weeks. Fruiting plants: ~3-4 months.',
     sellNote: 'Seedlings sell well. Watch for pests like fruit and shoot borer.',
     steps: [

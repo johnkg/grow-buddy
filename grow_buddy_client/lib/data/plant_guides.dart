@@ -394,8 +394,14 @@ const List<PlantGuide> plantGuides = [
     waterEveryDays: 5,
     daysToSellMin: 30,
     daysToSellMax: 60,
-    water: 'Water when the top few cm of soil are dry.',
-    soil: 'Airy potting mix with some perlite or bark.',
+    careSource: (
+      species: 'Philodendron hederaceum',
+      publisher: 'NC State Extension · Plant Toolbox',
+      url: 'https://plants.ces.ncsu.edu/plants/philodendron-hederaceum/',
+      light: 'Heartleaf philodendron prefers moderate light and tolerates lower light.',
+    ),
+    water: 'Keep the mix slightly moist. Soggy soil can lead to root rot.',
+    soil: 'Choose a potting mix that drains well.',
     timeToSell: 'Rooted cuttings: ~1-2 months.',
     sellNote: 'Roots easily from stem cuttings, similar to pothos.',
     steps: [
@@ -406,7 +412,7 @@ const List<PlantGuide> plantGuides = [
       'Sell once full and growing.',
     ],
     afternoonTips: [
-      'Leaves yellow or scorch in direct afternoon sun. Keep in filtered light.',
+      'Partial shade suits heartleaf philodendron. It can also tolerate deeper shade.',
     ],
   ),
   PlantGuide(
@@ -420,8 +426,14 @@ const List<PlantGuide> plantGuides = [
     waterEveryDays: 7,
     daysToSellMin: 90,
     daysToSellMax: 180,
-    water: 'Water when the top 3-5 cm of soil are dry.',
-    soil: 'Chunky aroid mix: potting soil with bark and perlite.',
+    careSource: (
+      species: 'Swiss cheese plant (Monstera deliciosa)',
+      publisher: 'NC State Extension · Plant Toolbox',
+      url: 'https://plants.ces.ncsu.edu/plants/monstera-deliciosa/',
+      light: 'Choose moderate, indirect light. Variegated plants need more light than dark green ones.',
+    ),
+    water: 'Water thoroughly. Let the upper portion of the potting mix dry before watering again.',
+    soil: 'Use a well-drained mix rich in organic matter.',
     timeToSell: 'Node cuttings: ~3-6 months to a sellable rooted plant.',
     sellNote: 'High demand, higher prices. Cutting with a node and aerial root roots fastest.',
     steps: [
@@ -432,7 +444,7 @@ const List<PlantGuide> plantGuides = [
       'Sell rooted cuttings or potted young plants.',
     ],
     afternoonTips: [
-      'Direct afternoon sun bleaches and burns the large leaves. Needs bright but filtered light.',
+      'Keep Monstera deliciosa out of direct afternoon sun.',
     ],
   ),
   PlantGuide(

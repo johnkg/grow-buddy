@@ -109,8 +109,14 @@ const List<PlantGuide> plantGuides = [
     waterEveryDays: 10,
     daysToSellMin: 90,
     daysToSellMax: 180,
-    water: 'Water when soil is dry; wrinkled leaves mean it is thirsty.',
-    soil: 'Succulent mix.',
+    careSource: (
+      species: 'Crassula ovata',
+      publisher: 'NC State Extension · Plant Toolbox',
+      url: 'https://plants.ces.ncsu.edu/plants/crassula-ovata/',
+      light: 'Indoors, choose a sunny spot that gets some afternoon shade. Outdoors, choose partial shade.',
+    ),
+    water: 'Wait until the soil is dry, then water moderately.',
+    soil: 'Use a loam-rich potting mix that drains freely.',
     timeToSell: 'Leaf or stem cuttings: ~3-6 months to a sellable small pot.',
     sellNote: 'Slow but cheap to multiply; good for small decorative pots.',
     steps: [
@@ -121,7 +127,7 @@ const List<PlantGuide> plantGuides = [
       'Pot up when established.',
     ],
     afternoonTips: [
-      'Strong sun can redden leaf edges. That is normal; leaf bleaching means too much.',
+      'For indoor jade plants, look for some shade in the afternoon.',
     ],
   ),
   PlantGuide(
@@ -324,8 +330,14 @@ const List<PlantGuide> plantGuides = [
     waterEveryDays: 14,
     daysToSellMin: 90,
     daysToSellMax: 180,
-    water: 'Water when soil is dry through; it stores water in its rhizomes and tolerates missed waterings.',
-    soil: 'Well-draining potting mix with perlite.',
+    careSource: (
+      species: 'Zamioculcas zamiifolia',
+      publisher: 'NC State Extension · Plant Toolbox',
+      url: 'https://plants.ces.ncsu.edu/plants/zamioculcas-zamiifolia/',
+      light: 'Bright, indirect light is best indoors. ZZ plants also tolerate low light.',
+    ),
+    water: 'Let the potting mix dry out before watering again.',
+    soil: 'Choose a potting mix that drains well so the roots do not sit in water.',
     timeToSell: 'Slow. Divisions: ~3-6 months. Leaf cuttings: a year or more.',
     sellNote: 'Popular and pricey per plant, but slow to multiply. Divide mature clumps.',
     steps: [
@@ -336,7 +348,7 @@ const List<PlantGuide> plantGuides = [
       'Divide rhizomes when the pot is crowded and sell the divisions.',
     ],
     afternoonTips: [
-      'Direct afternoon sun can scorch the glossy leaves. Keep it in filtered light.',
+      'For a ZZ plant indoors, aim for bright light without direct sun.',
     ],
   ),
   PlantGuide(

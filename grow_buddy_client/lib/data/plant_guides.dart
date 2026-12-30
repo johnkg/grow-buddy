@@ -362,8 +362,14 @@ const List<PlantGuide> plantGuides = [
     waterEveryDays: 5,
     daysToSellMin: 30,
     daysToSellMax: 60,
-    water: 'Keep lightly moist; let the top soil dry a little between waterings.',
-    soil: 'Regular potting mix.',
+    careSource: (
+      species: 'Chlorophytum comosum',
+      publisher: 'NC State Extension · Plant Toolbox',
+      url: 'https://plants.ces.ncsu.edu/plants/chlorophytum-comosum/',
+      light: 'Choose moderate, indirect light. Spider plants can tolerate deeper shade.',
+    ),
+    water: 'Keep the soil moist. Spider plants can tolerate periods of dry soil.',
+    soil: 'Choose loamy soil that drains well.',
     timeToSell: 'Plantlets (spiderettes): ~1-2 months to a small pot.',
     sellNote: 'Makes baby plantlets on its own, so stock is nearly free.',
     steps: [
@@ -374,7 +380,7 @@ const List<PlantGuide> plantGuides = [
       'Sell once established.',
     ],
     afternoonTips: [
-      'Brown leaf tips and scorch are common in hot afternoon sun. Give filtered light.',
+      'Keep direct afternoon sun off the leaves, even if the estimated fit looks good.',
     ],
   ),
   PlantGuide(
@@ -440,19 +446,25 @@ const List<PlantGuide> plantGuides = [
     waterEveryDays: 4,
     daysToSellMin: 60,
     daysToSellMax: 120,
-    water: 'Keep evenly moist; it droops visibly when thirsty and recovers after watering.',
-    soil: 'Rich potting mix.',
+    careSource: (
+      species: 'Spathiphyllum',
+      publisher: 'NC State Extension · Plant Toolbox',
+      url: 'https://plants.ces.ncsu.edu/plants/spathiphyllum/',
+      light: 'Choose partial to deep shade, away from direct sunlight.',
+    ),
+    water: 'Let the mix dry a little between waterings. Avoid leaving the roots in soggy soil.',
+    soil: 'Use a potting mix rich in organic matter.',
     timeToSell: 'Divisions: ~2-4 months.',
     sellNote: 'Sells well in flower. Divide crowded clumps.',
     steps: [
       'Pot in rich, moist mix.',
       'Keep in bright shade.',
-      'Water when leaves just begin to droop or the top soil is dry.',
+      'Check the potting mix before watering. Let it dry a little first.',
       'Divide crowded clumps and repot.',
       'Sell with flowers if possible.',
     ],
     afternoonTips: [
-      'Poor fit for harsh afternoon sun. Leaves scorch and brown. Needs shade.',
+      'Choose a shaded spot without direct afternoon sun.',
     ],
   ),
   PlantGuide(

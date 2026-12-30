@@ -616,8 +616,14 @@ const List<PlantGuide> plantGuides = [
     waterEveryDays: 4,
     daysToSellMin: 21,
     daysToSellMax: 35,
-    water: 'Water when the top soil is dry; the leaves store some water.',
-    soil: 'Well-draining potting mix.',
+    careSource: (
+      species: 'Coleus amboinicus',
+      publisher: 'Singapore NParks · Flora & Fauna Web',
+      url: 'https://www.nparks.gov.sg/florafaunaweb/flora/3/7/3717',
+      light: 'Choose a spot with partial shade.',
+    ),
+    water: 'Water in moderate amounts.',
+    soil: 'Use sandy soil that drains freely.',
     timeToSell: 'Cuttings: ~3-5 weeks to a sellable pot.',
     sellNote: 'Roots very easily from cuttings and sells well as a herb.',
     steps: [
@@ -628,7 +634,7 @@ const List<PlantGuide> plantGuides = [
       'Sell once bushy.',
     ],
     afternoonTips: [
-      'Tolerates sun well. Water it before the hottest afternoon hours.',
+      'Look for partial shade even when the app rates your sun hours as a good fit.',
     ],
   ),
   PlantGuide(
@@ -832,8 +838,14 @@ const List<PlantGuide> plantGuides = [
     waterEveryDays: 1,
     daysToSellMin: 28,
     daysToSellMax: 49,
-    water: 'Keep evenly moist; shallow roots dry out fast.',
-    soil: 'Loose, rich soil.',
+    careSource: (
+      species: 'Lactuca sativa',
+      publisher: 'Singapore NParks · Flora & Fauna Web',
+      url: 'https://www.nparks.gov.sg/florafaunaweb/flora/5/9/5959',
+      light: 'Lettuce prefers full sun and grows best in a temperate climate.',
+    ),
+    water: 'Keep the soil consistently moist in tropical conditions.',
+    soil: 'Use fertile loam with good drainage.',
     timeToSell: 'About 4-7 weeks from sowing.',
     sellNote: 'Hot weather makes it bolt and turn bitter. Heat-tolerant varieties help.',
     steps: [
@@ -844,7 +856,7 @@ const List<PlantGuide> plantGuides = [
       'Harvest outer leaves.',
     ],
     afternoonTips: [
-      'Afternoon heat is the biggest challenge. Use shade cloth and choose heat-tolerant varieties.',
+      'The full-sun preference describes overall light, not a specific number of afternoon hours.',
     ],
   ),
   PlantGuide(

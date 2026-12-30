@@ -533,7 +533,7 @@ const List<PlantGuide> plantGuides = [
   ),
   PlantGuide(
     id: 'portulaca',
-    name: 'Portulaca (moss rose)',
+    name: 'Portulaca (moss rose) · Vietnam rose',
     emoji: '🌼',
     difficulty: 'Easy',
     minAfternoonHrs: 5,
@@ -542,8 +542,14 @@ const List<PlantGuide> plantGuides = [
     waterEveryDays: 4,
     daysToSellMin: 21,
     daysToSellMax: 35,
-    water: 'Water lightly; it is drought-tolerant.',
-    soil: 'Sandy, well-draining soil.',
+    careSource: (
+      species: 'Portulaca grandiflora',
+      publisher: 'NC State Extension · Plant Toolbox',
+      url: 'https://plants.ces.ncsu.edu/plants/portulaca-grandiflora/',
+      light: 'Choose a spot in full sun. Moss rose tolerates heat.',
+    ),
+    water: 'Moss rose tolerates dry spells. Poor drainage can lead to crown rot.',
+    soil: 'Use sandy or rocky soil that drains freely.',
     timeToSell: 'Cuttings: ~3-5 weeks to a sellable pot.',
     sellNote: 'Cheap and fast; blooms open in sun. Flowers may close in shade or later in the day.',
     steps: [
@@ -554,7 +560,7 @@ const List<PlantGuide> plantGuides = [
       'Sell in bloom.',
     ],
     afternoonTips: [
-      'A great fit for hot afternoon sun.',
+      'Moss rose prefers full sun. The afternoon rating is a rough estimate.',
     ],
   ),
   PlantGuide(
@@ -594,8 +600,14 @@ const List<PlantGuide> plantGuides = [
     waterEveryDays: 3,
     daysToSellMin: 90,
     daysToSellMax: 150,
-    water: 'Keep moist but not soggy; prefers slightly acidic soil.',
-    soil: 'Rich, slightly acidic, well-draining soil.',
+    careSource: (
+      species: 'Example — Ixora coccinea',
+      publisher: 'NC State Extension · Plant Toolbox',
+      url: 'https://plants.ces.ncsu.edu/plants/ixora-coccinea/',
+      light: 'Full sun is best for this species. It tolerates a little afternoon shade.',
+    ),
+    water: 'Keep the soil moist while letting excess water drain away.',
+    soil: 'Choose acidic soil rich in organic matter. Alkaline soil can cause leaf yellowing.',
     timeToSell: 'Cuttings: ~3-5 months.',
     sellNote: 'Common landscape shrub; potted flowering plants sell well.',
     steps: [
@@ -606,7 +618,7 @@ const List<PlantGuide> plantGuides = [
       'Sell when branching and budding.',
     ],
     afternoonTips: [
-      'Does well in sun. Yellow leaves with green veins can mean iron or pH issues.',
+      'A little afternoon shade is fine for Ixora coccinea.',
     ],
   ),
   PlantGuide(

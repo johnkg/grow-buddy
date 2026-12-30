@@ -188,6 +188,8 @@ void main() {
     'peacelily': '$extension/spathiphyllum/',
     'philodendron': '$extension/philodendron-hederaceum/',
     'monstera': '$extension/monstera-deliciosa/',
+    'ixora': '$extension/ixora-coccinea/',
+    'portulaca': '$extension/portulaca-grandiflora/',
     'cactus': null,
   }.entries) {
     testWidgets('search to care details for ${entry.key}', (tester) async {
@@ -202,6 +204,8 @@ void main() {
         'okra' => 'okra',
         'jade' => 'JADE',
         'zz' => 'zz',
+        'ixora' => 'santan',
+        'portulaca' => 'VIETNAM ROSE',
         'philodendron' => 'HEARTLEAF',
         'monstera' => 'deliciosa',
         'spider' => 'SPIDER',
@@ -210,6 +214,11 @@ void main() {
         'cubanoregano' => 'oregano',
         _ => guide.name,
       };
+      if (entry.key == 'portulaca') {
+        await tester.enterText(find.byType(TextField), 'Portulaca (moss rose)');
+        await tester.pumpAndSettle();
+        expect(find.widgetWithText(ListTile, guide.name), findsOneWidget);
+      }
       await tester.enterText(find.byType(TextField), query);
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(ListTile, guide.name));
@@ -273,6 +282,12 @@ void main() {
         } else if (entry.key == 'monstera') {
           expect(find.text('Swiss cheese plant (Monstera deliciosa)'), findsOneWidget);
           expect(find.textContaining('Variegated plants need more light'), findsOneWidget);
+        } else if (entry.key == 'ixora') {
+          expect(find.text('Example — Ixora coccinea'), findsOneWidget);
+          expect(find.textContaining('Alkaline soil'), findsOneWidget);
+        } else if (entry.key == 'portulaca') {
+          expect(find.text('Portulaca grandiflora'), findsOneWidget);
+          expect(find.textContaining('crown rot'), findsOneWidget);
         } else if (tropical) {
           expect(find.textContaining('Example —'), findsOneWidget);
         }

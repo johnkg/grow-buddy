@@ -769,8 +769,14 @@ const List<PlantGuide> plantGuides = [
     waterEveryDays: 2,
     daysToSellMin: 28,
     daysToSellMax: 42,
-    water: 'Water deeply and evenly; irregular watering causes cracking and blossom end rot.',
-    soil: 'Rich, well-draining soil with compost.',
+    careSource: (
+      species: 'Solanum lycopersicum',
+      publisher: 'Singapore NParks · Flora & Fauna Web',
+      url: 'https://www.nparks.gov.sg/florafaunaweb/flora/5/7/5772',
+      light: 'Choose a spot in full sun.',
+    ),
+    water: 'Keep the soil moist and avoid waterlogging.',
+    soil: 'Choose fertile loam that lets excess water drain away.',
     timeToSell: 'Seedlings: ~4-6 weeks. Fruiting plants: ~2.5-3 months.',
     sellNote: 'Seedlings sell better than fruit for hobby scale. Heat-tolerant varieties set fruit better.',
     steps: [
@@ -795,8 +801,14 @@ const List<PlantGuide> plantGuides = [
     waterEveryDays: 3,
     daysToSellMin: 21,
     daysToSellMax: 28,
-    water: 'Water regularly; tolerates heat well.',
-    soil: 'Rich, well-draining soil.',
+    careSource: (
+      species: 'Abelmoschus esculentus',
+      publisher: 'Singapore NParks · Flora & Fauna Web',
+      url: 'https://www.nparks.gov.sg/florafaunaweb/flora/1/5/1581',
+      light: 'Choose a spot in full sun.',
+    ),
+    water: 'Water regularly in moderate amounts.',
+    soil: 'Use fertile, well-drained loam in a pot or garden bed.',
     timeToSell: 'Seedlings: ~3-4 weeks. First harvest: ~2 months.',
     sellNote: 'Easy, heat-loving crop. Harvest pods young.',
     steps: [

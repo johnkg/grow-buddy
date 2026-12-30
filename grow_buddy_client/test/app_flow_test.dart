@@ -184,6 +184,8 @@ void main() {
     'cubanoregano': '$nparks/3/7/3717',
     'jade': '$extension/crassula-ovata/',
     'zz': '$extension/zamioculcas-zamiifolia/',
+    'spider': '$extension/chlorophytum-comosum/',
+    'peacelily': '$extension/spathiphyllum/',
     'cactus': null,
   }.entries) {
     testWidgets('search to care details for ${entry.key}', (tester) async {
@@ -198,6 +200,8 @@ void main() {
         'okra' => 'okra',
         'jade' => 'JADE',
         'zz' => 'zz',
+        'spider' => 'SPIDER',
+        'peacelily' => 'peace',
         'lettuce' => 'LETT',
         'cubanoregano' => 'oregano',
         _ => guide.name,
@@ -253,6 +257,12 @@ void main() {
         } else if (entry.key == 'zz') {
           expect(find.text('Zamioculcas zamiifolia'), findsOneWidget);
           expect(find.textContaining('also tolerate low light'), findsOneWidget);
+        } else if (entry.key == 'spider') {
+          expect(find.text('Chlorophytum comosum'), findsOneWidget);
+          expect(find.textContaining('moderate, indirect light'), findsOneWidget);
+        } else if (entry.key == 'peacelily') {
+          expect(find.text('Spathiphyllum'), findsOneWidget);
+          expect(find.textContaining('partial to deep shade'), findsOneWidget);
         } else if (tropical) {
           expect(find.textContaining('Example —'), findsOneWidget);
         }

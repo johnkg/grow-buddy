@@ -182,7 +182,9 @@ void main() {
     'okra': '$nparks/1/5/1581',
     'lettuce': '$nparks/5/9/5959',
     'cubanoregano': '$nparks/3/7/3717',
-    'jade': null,
+    'jade': '$extension/crassula-ovata/',
+    'zz': '$extension/zamioculcas-zamiifolia/',
+    'cactus': null,
   }.entries) {
     testWidgets('search to care details for ${entry.key}', (tester) async {
       await _boot(tester);
@@ -194,6 +196,8 @@ void main() {
         'eggplant' => 'talong',
         'tomato' => 'TOMAT',
         'okra' => 'okra',
+        'jade' => 'JADE',
+        'zz' => 'zz',
         'lettuce' => 'LETT',
         'cubanoregano' => 'oregano',
         _ => guide.name,
@@ -243,6 +247,12 @@ void main() {
           expect(find.text('Coleus amboinicus'), findsOneWidget);
           expect(find.text('Choose a spot with partial shade.'), findsOneWidget);
           expect(find.textContaining('Tolerates sun well'), findsNothing);
+        } else if (entry.key == 'jade') {
+          expect(find.text('Crassula ovata'), findsOneWidget);
+          expect(find.textContaining('Outdoors, choose partial shade'), findsOneWidget);
+        } else if (entry.key == 'zz') {
+          expect(find.text('Zamioculcas zamiifolia'), findsOneWidget);
+          expect(find.textContaining('also tolerate low light'), findsOneWidget);
         } else if (tropical) {
           expect(find.textContaining('Example —'), findsOneWidget);
         }

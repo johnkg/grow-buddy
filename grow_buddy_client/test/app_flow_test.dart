@@ -180,6 +180,8 @@ void main() {
     'eggplant': '$nparks/2/4/2459',
     'tomato': '$nparks/5/7/5772',
     'okra': '$nparks/1/5/1581',
+    'lettuce': '$nparks/5/9/5959',
+    'cubanoregano': '$nparks/3/7/3717',
     'jade': null,
   }.entries) {
     testWidgets('search to care details for ${entry.key}', (tester) async {
@@ -192,6 +194,8 @@ void main() {
         'eggplant' => 'talong',
         'tomato' => 'TOMAT',
         'okra' => 'okra',
+        'lettuce' => 'LETT',
+        'cubanoregano' => 'oregano',
         _ => guide.name,
       };
       await tester.enterText(find.byType(TextField), query);
@@ -232,6 +236,13 @@ void main() {
         } else if (entry.key == 'okra') {
           expect(find.text('Abelmoschus esculentus'), findsOneWidget);
           expect(find.textContaining('moderate amounts'), findsOneWidget);
+        } else if (entry.key == 'lettuce') {
+          expect(find.text('Lactuca sativa'), findsOneWidget);
+          expect(find.textContaining('temperate climate'), findsOneWidget);
+        } else if (entry.key == 'cubanoregano') {
+          expect(find.text('Coleus amboinicus'), findsOneWidget);
+          expect(find.text('Choose a spot with partial shade.'), findsOneWidget);
+          expect(find.textContaining('Tolerates sun well'), findsNothing);
         } else if (tropical) {
           expect(find.textContaining('Example —'), findsOneWidget);
         }

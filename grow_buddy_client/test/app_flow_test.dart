@@ -176,6 +176,8 @@ void main() {
     'lemongrass': '$nparks/1/9/1918',
     'pandan': '$nparks/2/2/2299',
     'kangkong': '$nparks/1/4/1422',
+    'malunggay': '$nparks/3/0/3034',
+    'eggplant': '$nparks/2/4/2459',
     'jade': null,
   }.entries) {
     testWidgets('search to care details for ${entry.key}', (tester) async {
@@ -184,6 +186,8 @@ void main() {
       final query = switch (entry.key) {
         'lemongrass' => 'tanglad',
         'kangkong' => 'water spinach',
+        'malunggay' => 'malunggay',
+        'eggplant' => 'talong',
         _ => guide.name,
       };
       await tester.enterText(find.byType(TextField), query);
@@ -212,6 +216,12 @@ void main() {
         } else if (entry.key == 'kangkong') {
           expect(find.text('Ipomoea aquatica'), findsOneWidget);
           expect(find.text('Kangkong tolerates waterlogged soil.'), findsOneWidget);
+        } else if (entry.key == 'malunggay') {
+          expect(find.text('Moringa oleifera'), findsOneWidget);
+          expect(find.textContaining('tolerate dry periods'), findsOneWidget);
+        } else if (entry.key == 'eggplant') {
+          expect(find.text('Solanum melongena'), findsOneWidget);
+          expect(find.textContaining('sandy loam'), findsOneWidget);
         } else if (tropical) {
           expect(find.textContaining('Example —'), findsOneWidget);
         }

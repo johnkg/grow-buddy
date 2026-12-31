@@ -163,7 +163,7 @@ void main() {
 
   const extension = 'https://plants.ces.ncsu.edu/plants';
   const nparks = 'https://www.nparks.gov.sg/florafaunaweb/flora';
-  for (final entry in {
+  const references = {
     'sansevieria': '$extension/dracaena-trifasciata/',
     'aloe': '$extension/aloe-vera/',
     'pothos': '$extension/epipremnum-aureum/',
@@ -190,8 +190,17 @@ void main() {
     'monstera': '$extension/monstera-deliciosa/',
     'ixora': '$extension/ixora-coccinea/',
     'portulaca': '$extension/portulaca-grandiflora/',
-    'cactus': null,
-  }.entries) {
+    'rubber': '$extension/ficus-elastica/',
+    'echeveria': '$extension/echeveria/',
+    'bougainvillea': '$extension/bougainvillea-glabra/',
+    'cactus': '$extension/mammillaria-vetula/',
+  };
+
+  test('each catalog entry has a tested care reference', () {
+    expect(plantGuides.map((g) => g.id), unorderedEquals(references.keys));
+  });
+
+  for (final entry in references.entries) {
     testWidgets('search to care details for ${entry.key}', (tester) async {
       await _boot(tester);
       final guide = guideById(entry.key)!;
@@ -204,6 +213,10 @@ void main() {
         'okra' => 'okra',
         'jade' => 'JADE',
         'zz' => 'zz',
+        'rubber' => 'rubber',
+        'echeveria' => 'ECHEV',
+        'bougainvillea' => 'bogambilya',
+        'cactus' => 'small types',
         'ixora' => 'santan',
         'portulaca' => 'VIETNAM ROSE',
         'philodendron' => 'HEARTLEAF',
@@ -227,77 +240,81 @@ void main() {
       expect(find.text('Grow Buddy estimates'), findsOneWidget);
       expect(find.text(guide.water), findsOneWidget);
       expect(find.text(guide.soil), findsOneWidget);
-      if (entry.value == null) {
-        expect(find.text('General care notes · No source listed'), findsOneWidget);
-        expect(find.byType(SelectableText), findsNothing);
-      } else {
-        final tropical = entry.value!.startsWith(nparks);
-        final publisher = switch (entry.key) {
-          'calamansi' => 'Philippine DA · Agricultural Training Institute IV-A · Weedibles, p. 76',
-          'pechay' => 'Philippine DA · Agricultural Training Institute VII · Pechay Production Guide, p. 2',
-          _ when tropical => 'Singapore NParks · Flora & Fauna Web',
-          _ => 'NC State Extension · Plant Toolbox',
-        };
-        expect(find.text(publisher), findsOneWidget);
-        if (entry.key == 'pandan') {
-          expect(find.text('Pandanus amaryllifolius'), findsOneWidget);
-          expect(find.textContaining('excess water drain away'), findsOneWidget);
-        } else if (entry.key == 'kangkong') {
-          expect(find.text('Ipomoea aquatica'), findsOneWidget);
-          expect(find.text('Kangkong tolerates waterlogged soil.'), findsOneWidget);
-        } else if (entry.key == 'malunggay') {
-          expect(find.text('Moringa oleifera'), findsOneWidget);
-          expect(find.textContaining('tolerate dry periods'), findsOneWidget);
-        } else if (entry.key == 'eggplant') {
-          expect(find.text('Solanum melongena'), findsOneWidget);
-          expect(find.textContaining('sandy loam'), findsOneWidget);
-        } else if (entry.key == 'tomato') {
-          expect(find.text('Solanum lycopersicum'), findsOneWidget);
-          expect(find.textContaining('avoid waterlogging'), findsOneWidget);
-        } else if (entry.key == 'okra') {
-          expect(find.text('Abelmoschus esculentus'), findsOneWidget);
-          expect(find.textContaining('moderate amounts'), findsOneWidget);
-        } else if (entry.key == 'lettuce') {
-          expect(find.text('Lactuca sativa'), findsOneWidget);
-          expect(find.textContaining('temperate climate'), findsOneWidget);
-        } else if (entry.key == 'cubanoregano') {
-          expect(find.text('Coleus amboinicus'), findsOneWidget);
-          expect(find.text('Choose a spot with partial shade.'), findsOneWidget);
-          expect(find.textContaining('Tolerates sun well'), findsNothing);
-        } else if (entry.key == 'jade') {
-          expect(find.text('Crassula ovata'), findsOneWidget);
-          expect(find.textContaining('Outdoors, choose partial shade'), findsOneWidget);
-        } else if (entry.key == 'zz') {
-          expect(find.text('Zamioculcas zamiifolia'), findsOneWidget);
-          expect(find.textContaining('also tolerate low light'), findsOneWidget);
-        } else if (entry.key == 'spider') {
-          expect(find.text('Chlorophytum comosum'), findsOneWidget);
-          expect(find.textContaining('moderate, indirect light'), findsOneWidget);
-        } else if (entry.key == 'peacelily') {
-          expect(find.text('Spathiphyllum'), findsOneWidget);
-          expect(find.textContaining('partial to deep shade'), findsOneWidget);
-        } else if (entry.key == 'philodendron') {
-          expect(find.text('Philodendron hederaceum'), findsOneWidget);
-          expect(find.textContaining('tolerates lower light'), findsOneWidget);
-        } else if (entry.key == 'monstera') {
-          expect(find.text('Swiss cheese plant (Monstera deliciosa)'), findsOneWidget);
-          expect(find.textContaining('Variegated plants need more light'), findsOneWidget);
-        } else if (entry.key == 'ixora') {
-          expect(find.text('Example — Ixora coccinea'), findsOneWidget);
-          expect(find.textContaining('Alkaline soil'), findsOneWidget);
-        } else if (entry.key == 'portulaca') {
-          expect(find.text('Portulaca grandiflora'), findsOneWidget);
-          expect(find.textContaining('crown rot'), findsOneWidget);
-        } else if (tropical) {
-          expect(find.textContaining('Example —'), findsOneWidget);
-        }
-        expect(find.text(guide.careSource!.light), findsOneWidget);
-        expect(tester.widget<SelectableText>(find.byType(SelectableText)).data,
-            entry.value);
-        expect(find.textContaining('separate app estimate'), findsOneWidget);
-        if (entry.key == 'pechay') {
-          expect(find.textContaining('Shelter seedlings'), findsOneWidget);
-        }
+      final tropical = entry.value.startsWith(nparks);
+      final publisher = switch (entry.key) {
+        'calamansi' => 'Philippine DA · Agricultural Training Institute IV-A · Weedibles, p. 76',
+        'pechay' => 'Philippine DA · Agricultural Training Institute VII · Pechay Production Guide, p. 2',
+        _ when tropical => 'Singapore NParks · Flora & Fauna Web',
+        _ => 'NC State Extension · Plant Toolbox',
+      };
+      expect(find.text(publisher), findsOneWidget);
+      if (entry.key == 'pandan') {
+        expect(find.text('Pandanus amaryllifolius'), findsOneWidget);
+        expect(find.textContaining('excess water drain away'), findsOneWidget);
+      } else if (entry.key == 'kangkong') {
+        expect(find.text('Ipomoea aquatica'), findsOneWidget);
+        expect(find.text('Kangkong tolerates waterlogged soil.'), findsOneWidget);
+      } else if (entry.key == 'malunggay') {
+        expect(find.text('Moringa oleifera'), findsOneWidget);
+        expect(find.textContaining('tolerate dry periods'), findsOneWidget);
+      } else if (entry.key == 'eggplant') {
+        expect(find.text('Solanum melongena'), findsOneWidget);
+        expect(find.textContaining('sandy loam'), findsOneWidget);
+      } else if (entry.key == 'tomato') {
+        expect(find.text('Solanum lycopersicum'), findsOneWidget);
+        expect(find.textContaining('avoid waterlogging'), findsOneWidget);
+      } else if (entry.key == 'okra') {
+        expect(find.text('Abelmoschus esculentus'), findsOneWidget);
+        expect(find.textContaining('moderate amounts'), findsOneWidget);
+      } else if (entry.key == 'lettuce') {
+        expect(find.text('Lactuca sativa'), findsOneWidget);
+        expect(find.textContaining('temperate climate'), findsOneWidget);
+      } else if (entry.key == 'cubanoregano') {
+        expect(find.text('Coleus amboinicus'), findsOneWidget);
+        expect(find.text('Choose a spot with partial shade.'), findsOneWidget);
+        expect(find.textContaining('Tolerates sun well'), findsNothing);
+      } else if (entry.key == 'jade') {
+        expect(find.text('Crassula ovata'), findsOneWidget);
+        expect(find.textContaining('Outdoors, choose partial shade'), findsOneWidget);
+      } else if (entry.key == 'zz') {
+        expect(find.text('Zamioculcas zamiifolia'), findsOneWidget);
+        expect(find.textContaining('also tolerate low light'), findsOneWidget);
+      } else if (entry.key == 'spider') {
+        expect(find.text('Chlorophytum comosum'), findsOneWidget);
+        expect(find.textContaining('moderate, indirect light'), findsOneWidget);
+      } else if (entry.key == 'peacelily') {
+        expect(find.text('Spathiphyllum'), findsOneWidget);
+        expect(find.textContaining('partial to deep shade'), findsOneWidget);
+      } else if (entry.key == 'philodendron') {
+        expect(find.text('Philodendron hederaceum'), findsOneWidget);
+        expect(find.textContaining('tolerates lower light'), findsOneWidget);
+      } else if (entry.key == 'monstera') {
+        expect(find.text('Swiss cheese plant (Monstera deliciosa)'), findsOneWidget);
+        expect(find.textContaining('Variegated plants need more light'), findsOneWidget);
+      } else if (entry.key == 'ixora') {
+        expect(find.text('Example — Ixora coccinea'), findsOneWidget);
+        expect(find.textContaining('Alkaline soil'), findsOneWidget);
+      } else if (entry.key == 'portulaca') {
+        expect(find.text('Portulaca grandiflora'), findsOneWidget);
+        expect(find.textContaining('crown rot'), findsOneWidget);
+      } else if (entry.key == 'rubber') {
+        expect(find.text('Ficus elastica'), findsOneWidget);
+      } else if (entry.key == 'echeveria') {
+        expect(find.text('Echeveria · Genus guidance'), findsOneWidget);
+      } else if (entry.key == 'bougainvillea') {
+        expect(find.text('Example — Bougainvillea glabra'), findsOneWidget);
+      } else if (entry.key == 'cactus') {
+        expect(find.textContaining('Mammillaria vetula'), findsOneWidget);
+        expect(find.textContaining('Other small cacti'), findsOneWidget);
+      } else if (tropical) {
+        expect(find.textContaining('Example —'), findsOneWidget);
+      }
+      expect(find.text(guide.careSource!.light), findsOneWidget);
+      expect(tester.widget<SelectableText>(find.byType(SelectableText)).data,
+          entry.value);
+      expect(find.textContaining('separate app estimate'), findsOneWidget);
+      if (entry.key == 'pechay') {
+        expect(find.textContaining('Shelter seedlings'), findsOneWidget);
       }
     });
   }

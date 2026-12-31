@@ -490,8 +490,14 @@ const List<PlantGuide> plantGuides = [
     waterEveryDays: 7,
     daysToSellMin: 120,
     daysToSellMax: 240,
-    water: 'Water when the top 3-5 cm of soil are dry.',
-    soil: 'Well-draining potting mix.',
+    careSource: (
+      species: 'Ficus elastica',
+      publisher: 'NC State Extension · Plant Toolbox',
+      url: 'https://plants.ces.ncsu.edu/plants/ficus-elastica/',
+      light: 'Indoors, choose bright indirect light or partial shade. Shield the plant from afternoon sun.',
+    ),
+    water: 'Water regularly without keeping the mix too wet. Overwatering can cause leaf drop.',
+    soil: 'Use a soil-based potting mix for indoor rubber plants.',
     timeToSell: 'Cuttings or air layers: ~4-8 months.',
     sellNote: 'Good mid-value plant. Air layering gives a bigger plant faster.',
     steps: [
@@ -502,7 +508,7 @@ const List<PlantGuide> plantGuides = [
       'Grow on until sturdy and sell.',
     ],
     afternoonTips: [
-      'Tolerates some direct sun but harsh afternoon sun can scorch leaves. Acclimate gradually.',
+      'Indoors, keep direct afternoon sun off the leaves.',
     ],
   ),
   PlantGuide(
@@ -516,8 +522,14 @@ const List<PlantGuide> plantGuides = [
     waterEveryDays: 10,
     daysToSellMin: 120,
     daysToSellMax: 180,
-    water: 'Water deeply when soil is fully dry. Keep water off the rosette.',
-    soil: 'Gritty succulent mix.',
+    careSource: (
+      species: 'Echeveria · Genus guidance',
+      publisher: 'NC State Extension · Plant Toolbox',
+      url: 'https://plants.ces.ncsu.edu/plants/echeveria/',
+      light: 'A bright, sunny window suits many echeverias. Check the needs of your particular variety.',
+    ),
+    water: 'Echeverias generally need little water.',
+    soil: 'Choose a freely draining mix with sand or loam.',
     timeToSell: 'Leaf propagation: ~4-6 months to a sellable rosette.',
     sellNote: 'Cute and sells well in small pots. Leaf propagation is cheap but slow.',
     steps: [
@@ -528,7 +540,7 @@ const List<PlantGuide> plantGuides = [
       'Pot up the baby and grow on.',
     ],
     afternoonTips: [
-      'Intense afternoon heat can scorch or melt echeveria. Provide light shade in the hottest hours.',
+      'The rating is a general estimate for the genus. Check your variety before changing its sun exposure.',
     ],
   ),
   PlantGuide(
@@ -565,7 +577,7 @@ const List<PlantGuide> plantGuides = [
   ),
   PlantGuide(
     id: 'bougainvillea',
-    name: 'Bougainvillea',
+    name: 'Bougainvillea (bogambilya)',
     emoji: '🌺',
     difficulty: 'Medium',
     minAfternoonHrs: 5,
@@ -574,8 +586,14 @@ const List<PlantGuide> plantGuides = [
     waterEveryDays: 5,
     daysToSellMin: 120,
     daysToSellMax: 240,
-    water: 'Water deeply but infrequently; too much water gives leaves but few flowers.',
-    soil: 'Well-draining soil.',
+    careSource: (
+      species: 'Example — Bougainvillea glabra',
+      publisher: 'NC State Extension · Plant Toolbox',
+      url: 'https://plants.ces.ncsu.edu/plants/bougainvillea-glabra/',
+      light: 'This species can grow in partial shade. Full sun encourages flowering.',
+    ),
+    water: 'Water deeply, then let the soil dry before watering again. Established plants tolerate drought.',
+    soil: 'Choose acidic soil with good drainage.',
     timeToSell: 'Cuttings are slow to root; rooted plants ~4-8 months.',
     sellNote: 'Strong seller in bloom. Roots can be sensitive, so handle gently when repotting.',
     steps: [
@@ -586,7 +604,7 @@ const List<PlantGuide> plantGuides = [
       'Give strong sun to flower.',
     ],
     afternoonTips: [
-      'Loves hot, sunny spots. Afternoon sun suits it.',
+      'Full sun encourages flowering in Bougainvillea glabra. Other species may differ.',
     ],
   ),
   PlantGuide(
@@ -918,8 +936,14 @@ const List<PlantGuide> plantGuides = [
     waterEveryDays: 14,
     daysToSellMin: 90,
     daysToSellMax: 180,
-    water: 'Water deeply only when completely dry. Very little in the rainy season.',
-    soil: 'Very gritty cactus mix.',
+    careSource: (
+      species: 'Example — Thimble cactus (Mammillaria vetula)',
+      publisher: 'NC State Extension · Plant Toolbox',
+      url: 'https://plants.ces.ncsu.edu/plants/mammillaria-vetula/',
+      light: 'Thimble cactus likes full sun with some afternoon shade in hot weather. Other small cacti may need different light.',
+    ),
+    water: 'For thimble cactus, wait until the soil dries completely before watering again.',
+    soil: 'Use sandy soil or a cactus mix that drains freely.',
     timeToSell: 'Offsets: ~3-6 months.',
     sellNote: 'Cheap to multiply from offsets; sells well as small pots.',
     steps: [
@@ -930,7 +954,7 @@ const List<PlantGuide> plantGuides = [
       'Pot up and sell.',
     ],
     afternoonTips: [
-      'Good fit for strong sun. Acclimate new plants gradually to avoid sunburn.',
+      'Small size alone does not predict sun tolerance. Thimble cactus benefits from afternoon shade in hot weather.',
     ],
   ),
 ];

@@ -228,6 +228,8 @@ class _SpotControls extends StatelessWidget {
 }
 
 List<Widget> _spotNotes(GrowingSpot spot) => [
+      if (spot.exposure case final SunExposure exposure)
+        Text('Sunlight: ${exposure.label}'),
       if (spot.hasDrainageHoles case final bool holes)
         Text('Pot drainage holes: ${holes ? 'Yes' : 'No'}'),
       if (spot.shade.trim().isNotEmpty) Text('Shade: ${spot.shade}'),
@@ -244,6 +246,7 @@ class _SpotDialog extends StatefulWidget {
 
 class _SpotDialogState extends State<_SpotDialog> {
   final _form = GlobalKey<FormState>();
+  late SunExposure? _exposure = widget.original?.exposure;
   late bool? _holes = widget.original?.hasDrainageHoles;
   late double _hours = widget.original?.hours ?? Store.instance.sunHours;
   String _name = '', _shade = '', _heat = '';
@@ -252,7 +255,7 @@ class _SpotDialogState extends State<_SpotDialog> {
     if (!_form.currentState!.validate()) return;
     _form.currentState!.save();
     Navigator.pop(context, GrowingSpot(_name, _hours, shade: _shade, heat: _heat,
-        hasDrainageHoles: _holes));
+        hasDrainageHoles: _holes, exposure: _exposure));
   }
 
   @override
@@ -288,6 +291,23 @@ class _SpotDialogState extends State<_SpotDialog> {
               value: _hours,
               onChanged: (value) => setState(() => _hours = value),
             ),
+            const Text('Typical sunlight at plant level (optional)'),
+            DropdownButton<SunExposure?>(
+              isExpanded: true,
+              value: _exposure,
+              key: const Key('sunExposure'),
+              items: [
+                const DropdownMenuItem<SunExposure?>(child: Text('Not set')),
+                for (final exposure in SunExposure.values)
+                  DropdownMenuItem<SunExposure?>(
+                    value: exposure,
+                    child: Text(exposure.label),
+                  ),
+              ],
+              onChanged: (value) => setState(() => _exposure = value),
+            ),
+            const Text('This observation does not change your direct sun hours.'),
+            const SizedBox(height: 12),
             const Text('Pot drainage holes (optional)'),
             Wrap(
               spacing: 8,
@@ -411,6 +431,25 @@ class PlantDetailScreen extends StatelessWidget {
                         style: Theme.of(context).textTheme.titleMedium),
                     const SizedBox(height: 8),
                     ...notes,
+                    if (spot.exposure case final SunExposure exposure) ...[
+                      const SizedBox(height: 12),
+                      Text('Checking light indoors', style: Theme.of(context).textTheme.titleSmall),
+                      Text(switch (exposure) {
+                        SunExposure.direct =>
+                          'Sunlight falls directly on the leaves and can cast a sharp shadow.',
+                        SunExposure.brightIndirect =>
+                          'The spot is bright but sunbeams miss the leaves. Shadows may have soft edges.',
+                        SunExposure.low =>
+                          'A faint shadow can be a sign of low light.',
+                      }),
+                      const SizedBox(height: 4),
+                      Text('NC State Extension · Light Considerations for Indoor Plants',
+                          style: Theme.of(context).textTheme.bodySmall),
+                      SelectableText(
+                        'https://richmond.ces.ncsu.edu/news/light-considerations-for-indoor-plants/',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
                     if (spot.hasDrainageHoles case final bool holes) ...[
                       const SizedBox(height: 12),
                       Text('For ordinary pots', style: Theme.of(context).textTheme.titleSmall),

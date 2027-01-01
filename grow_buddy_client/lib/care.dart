@@ -1,3 +1,4 @@
+import 'data/plant_guides.dart';
 import 'format.dart';
 import 'models.dart';
 
@@ -19,6 +20,39 @@ extension PlantCare on MyPlant {
     return readyEstimate(plantedOn.substring(0, 10), g.daysToSellMin, g.daysToSellMax, today);
   }
 }
+
+typedef CareRow = ({MyPlant plant, WateringStatus? water, int index});
+
+/// Earliest reminders first. Unscheduled plants come last and ties keep
+/// the saved order. Sorting this view never moves records in the store.
+List<CareRow> careRows(List<MyPlant> plants, String today) {
+  final rows = <CareRow>[
+    for (final (index, plant) in plants.indexed)
+      (
+        plant: plant,
+        water: plant.watering(guideById(plant.guideId), today),
+        index: index,
+      ),
+  ];
+  rows.sort((a, b) {
+    final left = a.water?.daysUntil;
+    final right = b.water?.daysUntil;
+    if (left == null && right != null) return 1;
+    if (left != null && right == null) return -1;
+    if (left != null && right != null && left != right) {
+      return left.compareTo(right);
+    }
+    return a.index.compareTo(b.index);
+  });
+  return rows;
+}
+
+String careHeading(WaterState? state) => switch (state) {
+      WaterState.overdue => 'Overdue',
+      WaterState.today => 'Due today',
+      WaterState.ok => 'Upcoming',
+      null => 'No reminder',
+    };
 
 /// Short badge text for the My plants list.
 String waterBadge(WateringStatus w) => switch (w.state) {

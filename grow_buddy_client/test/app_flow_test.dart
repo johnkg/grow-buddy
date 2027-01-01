@@ -710,7 +710,7 @@ void main() {
 
     await tester.tap(find.text('Check soil'));
     await tester.pumpAndSettle();
-    await tester.pageBack();
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(p.logs, isEmpty);
     expect(find.textContaining('3 days overdue'), findsOneWidget);

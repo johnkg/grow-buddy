@@ -100,6 +100,7 @@ class MyPlant {
   String nickname;
   final String plantedOn; // ISO
   String status; // growing / ready / sold
+  String? snoozedOn; // Local day on which the reminder is paused.
   String? lastWatered; // YYYY-MM-DD; null = never marked, counts from plantedOn
   int? waterEveryDays; // overrides the guide's interval
   List<LogEntry> logs;
@@ -111,6 +112,7 @@ class MyPlant {
     required this.plantedOn,
     this.status = 'growing',
     this.lastWatered,
+    this.snoozedOn,
     this.waterEveryDays,
     List<LogEntry>? logs,
   }) : logs = logs ?? [];
@@ -121,6 +123,7 @@ class MyPlant {
         'nickname': nickname,
         'plantedOn': plantedOn,
         'status': status,
+        if (snoozedOn != null) 'snoozedOn': snoozedOn,
         if (lastWatered != null) 'lastWatered': lastWatered,
         if (waterEveryDays != null) 'waterEveryDays': waterEveryDays,
         'logs': logs.map((l) => l.toJson()).toList(),
@@ -133,6 +136,7 @@ class MyPlant {
         plantedOn: j['plantedOn'] as String,
         status: (j['status'] as String?) ?? 'growing',
         lastWatered: j['lastWatered'] as String?,
+        snoozedOn: j['snoozedOn'] as String?,
         waterEveryDays: (j['waterEveryDays'] as num?)?.toInt(),
         logs: ((j['logs'] as List?) ?? [])
             .map((e) => LogEntry.fromJson(e as Map<String, dynamic>))

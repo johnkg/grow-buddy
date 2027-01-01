@@ -615,7 +615,23 @@ void main() {
       expect(y(labels[i - 1]), lessThan(y(labels[i])));
     }
     expect(store.plants.every((p) => p.logs.isEmpty), isTrue);
+    final prefs = await SharedPreferences.getInstance();
+    final before = prefs.getString('plants');
     await tester.tap(find.text('Overdue 3d'));
+    await tester.pumpAndSettle();
+    expect(find.text('Check soil for First pot'), findsOneWidget);
+    expect(find.text(guideById('pothos')!.water), findsOneWidget);
+    await tester.tap(find.text('Skip for now'));
+    await tester.pumpAndSettle();
+    expect(find.text('3 watering checks due'), findsOneWidget);
+    expect(store.plants.last.lastWatered, plants.last.lastWatered);
+    expect(store.plants.last.waterEveryDays, 2);
+    expect(store.plants.last.logs, isEmpty);
+    expect(prefs.getString('plants'), before);
+
+    await tester.tap(find.text('Overdue 3d'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('I watered today'));
     await tester.pumpAndSettle();
     expect(find.text('2 watering checks due'), findsOneWidget);
     expect(y('First pot'), greaterThan(y('Upcoming')));
@@ -630,7 +646,7 @@ void main() {
   });
 
   testWidgets(
-      'my plants: overdue badge, ready estimate, tap marks watered and logs it',
+      'my plants: overdue badge, ready estimate, confirmation logs watering once',
       (tester) async {
     await _boot(tester);
     final p =
@@ -642,6 +658,9 @@ void main() {
     expect(find.textContaining('Ready ~'), findsOneWidget);
 
     await tester.tap(find.text('Overdue 3d'));
+    await tester.pumpAndSettle();
+    expect(p.logs, isEmpty);
+    await tester.tap(find.text('I watered today'));
     await tester.pumpAndSettle();
     expect(find.text('Water in 5d'), findsOneWidget);
     expect(p.lastWatered, todayYmd());
@@ -661,6 +680,23 @@ void main() {
     expect(find.textContaining('Overdue'), findsNothing);
   });
 
+  testWidgets('soil check supports a custom schedule without a guide', (tester) async {
+    await _boot(tester);
+    final plant = _plant(guideId: 'unlisted', plantedDaysAgo: 2)
+      ..waterEveryDays = 2;
+    Store.instance.plants.add(plant);
+    await tester.tap(find.text('My plants'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Water today'));
+    await tester.pumpAndSettle();
+    expect(find.text('Check soil for Potty'), findsOneWidget);
+    await tester.tap(find.text('Skip for now'));
+    await tester.pumpAndSettle();
+    expect(plant.lastWatered, isNull);
+    expect(plant.logs, isEmpty);
+    expect(find.text('Water today'), findsOneWidget);
+  });
+
   testWidgets('plant detail: water button and custom interval', (tester) async {
     await _boot(tester);
     final p = _plant(wateredDaysAgo: 8);
@@ -672,7 +708,15 @@ void main() {
     expect(find.textContaining('3 days overdue'), findsOneWidget);
     expect(find.text('Every 5 days'), findsOneWidget);
 
-    await tester.tap(find.text('Watered today'));
+    await tester.tap(find.text('Check soil'));
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(p.logs, isEmpty);
+    expect(find.textContaining('3 days overdue'), findsOneWidget);
+    await tester.tap(find.text('Check soil'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('I watered today'));
     await tester.pumpAndSettle();
     expect(find.textContaining('In 5 days'), findsOneWidget);
 

@@ -67,7 +67,7 @@ class MyPlantsScreen extends StatelessWidget {
                   ),
                   trailing: water == null
                       ? const Icon(Icons.chevron_right)
-                      : _WaterChip(status: water, onTap: () => Store.instance.markWatered(p)),
+                      : _WaterChip(status: water, onTap: () => _checkSoil(context, p, g)),
                   onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute<void>(builder: (_) => MyPlantDetail(plantId: p.id)),
@@ -138,7 +138,7 @@ class _WaterBanner extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Check the soil first. Tap a water badge after watering to log it.',
+                    'Tap a water badge to check the soil and decide whether to log watering.',
                     style: TextStyle(color: scheme.onPrimary),
                   ),
                 ],
@@ -151,7 +151,42 @@ class _WaterBanner extends StatelessWidget {
   }
 }
 
-/// Tapping it marks the plant watered today.
+Future<void> _checkSoil(BuildContext context, MyPlant plant, PlantGuide? guide) async {
+  final watered = await showDialog<bool>(
+    context: context,
+    builder: (dialog) => AlertDialog(
+      scrollable: true,
+      title: Text('Check soil for ${plant.nickname}'),
+      content: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Text('How moist is the soil? A reminder only tracks time.'),
+          if (guide != null) ...[
+            const SizedBox(height: 12),
+            Text(guide.name, style: Theme.of(dialog).textTheme.titleSmall),
+            Text(guide.water),
+          ],
+          const SizedBox(height: 12),
+          const Text('Skipping leaves the due date and log unchanged.'),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialog, false),
+          child: const Text('Skip for now'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(dialog, true),
+          child: const Text('I watered today'),
+        ),
+      ],
+    ),
+  );
+  if (watered == true) await Store.instance.markWatered(plant);
+}
+
+/// Opens the same soil check as the plant detail screen.
 class _WaterChip extends StatelessWidget {
   final WateringStatus status;
   final VoidCallback onTap;
@@ -170,7 +205,7 @@ class _WaterChip extends StatelessWidget {
       label: Text(waterBadge(status), style: TextStyle(color: fg)),
       backgroundColor: bg,
       side: BorderSide.none,
-      tooltip: 'Mark watered today',
+      tooltip: 'Check soil and log watering',
       onPressed: onTap,
     );
   }
@@ -294,9 +329,9 @@ class MyPlantDetail extends StatelessWidget {
                   spacing: 8,
                   children: [
                     FilledButton.tonalIcon(
-                      onPressed: () => Store.instance.markWatered(p),
+                      onPressed: () => _checkSoil(context, p, g),
                       icon: const Icon(Icons.water_drop),
-                      label: const Text('Watered today'),
+                      label: const Text('Check soil'),
                     ),
                     OutlinedButton.icon(
                       onPressed: () => _editInterval(context, p, g),

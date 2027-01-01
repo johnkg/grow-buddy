@@ -80,6 +80,7 @@ void main() {
       await tap(find.byKey(const Key('sunExposure')));
       await tap(find.text(choice).last);
       await tap(find.text('Save spot'));
+      expect(find.byType(AlertDialog), findsNothing);
       await tap(find.widgetWithText(ListTile, 'Pothos'));
       expect(store.sunHours, 3.5);
       expect(find.text('Grow Buddy estimates'), findsOneWidget);
@@ -97,7 +98,9 @@ void main() {
 
     await editAndCheck('Bright indirect light', 'soft edges');
     final saved = store.exportBackup().encode();
-    await store.load();
+    final prefs = await SharedPreferences.getInstance();
+    final stored = jsonDecode(prefs.getString('growingSpots')!) as List;
+    expect(stored.single['exposure'], 'brightIndirect');
     expect(store.activeSpot.withHours(2).exposure?.name, 'brightIndirect');
     await editAndCheck('Direct sun', 'sharp shadow');
     await editAndCheck('Low light', 'faint shadow');

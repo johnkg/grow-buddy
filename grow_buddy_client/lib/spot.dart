@@ -4,17 +4,25 @@ class GrowingSpot {
   final double hours;
   final String shade;
   final String heat;
+  /// Null for older spots, unknown drainage or non-container growing.
+  final bool? hasDrainageHoles;
 
-  const GrowingSpot(this.name, this.hours, {this.shade = '', this.heat = ''});
+  const GrowingSpot(this.name, this.hours, {
+    this.shade = '',
+    this.heat = '',
+    this.hasDrainageHoles,
+  });
 
   GrowingSpot withHours(double value) =>
-      GrowingSpot(name, value, shade: shade, heat: heat);
+      GrowingSpot(name, value, shade: shade, heat: heat,
+          hasDrainageHoles: hasDrainageHoles);
 
   Map<String, dynamic> toJson() => {
         'name': name,
         'hours': hours,
         'shade': shade,
         'heat': heat,
+        if (hasDrainageHoles != null) 'hasDrainageHoles': hasDrainageHoles,
       };
 
   static List<GrowingSpot> decode(Object? raw, double legacyHours) {
@@ -33,13 +41,16 @@ class GrowingSpot {
       final hours = item['hours'];
       final shade = item['shade'] ?? '';
       final heat = item['heat'] ?? '';
+      final holes = item['hasDrainageHoles'];
       if (name is! String || name.trim().isEmpty ||
           !names.add(name.trim().toLowerCase()) ||
           hours is! num || !hours.isFinite || hours < 0 || hours > 8 ||
-          shade is! String || heat is! String) {
+          shade is! String || heat is! String ||
+          (holes != null && holes is! bool)) {
         throw invalid;
       }
-      return GrowingSpot(name.trim(), hours.toDouble(), shade: shade, heat: heat);
+      return GrowingSpot(name.trim(), hours.toDouble(), shade: shade, heat: heat,
+          hasDrainageHoles: holes as bool?);
     }).toList();
   }
 }

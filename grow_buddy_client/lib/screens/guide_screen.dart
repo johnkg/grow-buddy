@@ -228,6 +228,8 @@ class _SpotControls extends StatelessWidget {
 }
 
 List<Widget> _spotNotes(GrowingSpot spot) => [
+      if (spot.hasDrainageHoles case final bool holes)
+        Text('Pot drainage holes: ${holes ? 'Yes' : 'No'}'),
       if (spot.shade.trim().isNotEmpty) Text('Shade: ${spot.shade}'),
       if (spot.heat.trim().isNotEmpty) Text('Heat: ${spot.heat}'),
     ];
@@ -242,13 +244,15 @@ class _SpotDialog extends StatefulWidget {
 
 class _SpotDialogState extends State<_SpotDialog> {
   final _form = GlobalKey<FormState>();
+  late bool? _holes = widget.original?.hasDrainageHoles;
   late double _hours = widget.original?.hours ?? Store.instance.sunHours;
   String _name = '', _shade = '', _heat = '';
 
   void _save() {
     if (!_form.currentState!.validate()) return;
     _form.currentState!.save();
-    Navigator.pop(context, GrowingSpot(_name, _hours, shade: _shade, heat: _heat));
+    Navigator.pop(context, GrowingSpot(_name, _hours, shade: _shade, heat: _heat,
+        hasDrainageHoles: _holes));
   }
 
   @override
@@ -284,7 +288,20 @@ class _SpotDialogState extends State<_SpotDialog> {
               value: _hours,
               onChanged: (value) => setState(() => _hours = value),
             ),
-            const Text('Shade and heat notes are for your reference only. They do not affect ranking.'),
+            const Text('Pot drainage holes (optional)'),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final choice in const <bool?, String>{null: 'Unset', true: 'Yes', false: 'No'}.entries)
+                  ChoiceChip(
+                    label: Text(choice.value),
+                    selected: _holes == choice.key,
+                    onSelected: (_) => setState(() => _holes = choice.key),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            const Text('Leave unset for garden beds or if unsure. These details do not change ratings or reminders.'),
             TextFormField(
               initialValue: original?.shade,
               decoration: const InputDecoration(labelText: 'Shade notes'),
@@ -394,6 +411,20 @@ class PlantDetailScreen extends StatelessWidget {
                         style: Theme.of(context).textTheme.titleMedium),
                     const SizedBox(height: 8),
                     ...notes,
+                    if (spot.hasDrainageHoles case final bool holes) ...[
+                      const SizedBox(height: 12),
+                      Text('For ordinary pots', style: Theme.of(context).textTheme.titleSmall),
+                      Text(holes
+                          ? 'Let excess water drain out. Empty the saucer after watering.'
+                          : 'Water can collect around the roots. Consider a removable inner pot with drainage holes.'),
+                      const SizedBox(height: 4),
+                      Text('Illinois Extension · Container Drainage Options',
+                          style: Theme.of(context).textTheme.bodySmall),
+                      SelectableText(
+                        'https://extension.illinois.edu/container-gardens/container-drainage-options',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
                     const SizedBox(height: 8),
                     Text(
                       'These observations do not change the fit rating or watering reminders.',

@@ -14,6 +14,13 @@ extension PlantCare on MyPlant {
     return wateringStatus(lastWatered ?? plantedOn.substring(0, 10), every, today);
   }
 
+  /// Only the list reminder moves. The watering history and due date stay intact.
+  WateringStatus? reminder(PlantGuide? guide, String today) {
+    final due = watering(guide, today);
+    if (due == null || due.daysUntil > 0 || snoozedOn != today) return due;
+    return WateringStatus(addDays(today, 1), 1, WaterState.ok);
+  }
+
   /// Only while still growing; once marked ready or sold the estimate no longer matters.
   ReadyEstimate? readyIn(PlantGuide? g, String today) {
     if (status != 'growing' || g == null) return null;
@@ -30,7 +37,7 @@ List<CareRow> careRows(List<MyPlant> plants, String today) {
     for (final (index, plant) in plants.indexed)
       (
         plant: plant,
-        water: plant.watering(guideById(plant.guideId), today),
+        water: plant.reminder(guideById(plant.guideId), today),
         index: index,
       ),
   ];

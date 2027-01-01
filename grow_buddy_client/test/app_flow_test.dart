@@ -59,6 +59,74 @@ Future<void> _openSettings(WidgetTester tester) async {
 }
 
 void main() {
+  test('snooze expires on the next local date without shifting the schedule', () {
+    final plant = MyPlant(
+      id: 'p1', guideId: 'custom', nickname: 'Mint',
+      plantedOn: '2024-12-27T20:00:00', waterEveryDays: 2,
+      lastWatered: '2024-12-28', snoozedOn: '2024-12-31',
+    );
+    final saved = Backup(plants: [plant], sales: [], sunHours: 4).encode();
+    final restored = Backup.decode(saved).plants.single;
+    expect(restored.watering(null, '2024-12-31')!.dueOn, '2024-12-30');
+    expect(restored.reminder(null, '2024-12-31')!.dueOn, '2025-01-01');
+    expect(restored.reminder(null, '2025-01-01')!.daysUntil, -2);
+    expect(restored.lastWatered, '2024-12-28');
+    expect(restored.logs, isEmpty);
+    restored.status = 'sold';
+    expect(restored.reminder(null, '2024-12-31'), isNull);
+  });
+
+  testWidgets('My plants snooze survives restore, supports undo and clears on watering',
+      (tester) async {
+    await _boot(tester);
+    final store = Store.instance;
+    final plant = _plant(wateredDaysAgo: 3)..waterEveryDays = 2;
+    final legacy = Backup(plants: [plant], sales: [], sunHours: 4).encode();
+    expect(legacy, isNot(contains('snoozedOn')));
+    await store.restore(Backup.decode(legacy));
+    await tester.pumpAndSettle();
+
+    Future<void> tap(String label) async {
+      await tester.tap(find.text(label).first);
+      await tester.pumpAndSettle();
+    }
+
+    await tap('My plants');
+    await tap('Overdue 1d');
+    await tap('Snooze until tomorrow');
+    expect(find.text('Snoozed'), findsOneWidget);
+    expect(find.text('Upcoming'), findsOneWidget);
+    expect(find.text('1 watering check due'), findsNothing);
+    expect(store.plants.single.logs, isEmpty);
+    expect(store.plants.single.lastWatered, plant.lastWatered);
+    final saved = store.exportBackup().encode();
+    await store.restore(Backup.decode(legacy));
+    await tester.pumpAndSettle();
+    expect(find.text('Overdue 1d'), findsOneWidget);
+    await store.restore(Backup.decode(saved));
+    await tester.pumpAndSettle();
+    await tap('Potty');
+    expect(find.textContaining('Original due date'), findsOneWidget);
+    await tap('Check soil');
+    await tap('Undo snooze');
+    expect(find.textContaining('1 day overdue'), findsOneWidget);
+    expect(store.plants.single.logs, isEmpty);
+    await tap('Check soil');
+    await tap('Snooze until tomorrow');
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tap('Snoozed');
+    await tap('I watered today');
+    expect(find.text('Water in 2d'), findsOneWidget);
+    await tap('Water in 2d');
+    expect(find.text('Snooze until tomorrow'), findsNothing);
+    await tap('Skip for now');
+    await store.load();
+    expect(store.plants.single.snoozedOn, isNull);
+    expect(store.plants.single.waterEveryDays, 2);
+    expect(store.plants.single.logs.single.text, 'Watered');
+  });
+
   testWidgets('spot sunlight can be edited, cleared and restored independently of hours',
       (tester) async {
     await _boot(tester, prefs: {'sunHours': 3.5});

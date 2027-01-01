@@ -93,6 +93,7 @@ class Store extends ChangeNotifier {
 
   Future<void> markWatered(MyPlant p) async {
     final now = DateTime.now().toIso8601String();
+    p.snoozedOn = null;
     p.lastWatered = now.substring(0, 10);
     p.logs.insert(0, LogEntry(now, 'Watered'));
     await _save();
@@ -100,6 +101,7 @@ class Store extends ChangeNotifier {
 
   /// null goes back to the guide's interval.
   Future<void> setWaterEvery(MyPlant p, int? days) async {
+    p.snoozedOn = null;
     p.waterEveryDays = days;
     await _save();
   }

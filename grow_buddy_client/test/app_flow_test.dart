@@ -58,10 +58,60 @@ Future<void> _openSettings(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('pot drainage is optional, reversible and specific to a spot', (tester) async {
+    await _boot(tester, prefs: {'sunHours': 3.5});
+    final store = Store.instance;
+    expect(store.activeSpot.hasDrainageHoles, isNull);
+
+    Future<void> tap(Finder finder) async {
+      await tester.ensureVisible(finder);
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    await tester.enterText(find.byType(TextField), 'pothos');
+    await tester.pumpAndSettle();
+    await tap(find.textContaining('Direct afternoon sun:'));
+
+    Future<void> editAndOpen(String choice) async {
+      await tap(find.text('Edit spot'));
+      await tap(find.widgetWithText(ChoiceChip, choice));
+      await tap(find.text('Save spot'));
+      await tap(find.widgetWithText(ListTile, 'Pothos'));
+      expect(store.sunHours, 3.5);
+      expect(find.text('Grow Buddy estimates'), findsOneWidget);
+    }
+
+    await editAndOpen('No');
+    expect(find.text('Pot drainage holes: No'), findsOneWidget);
+    expect(find.textContaining('removable inner pot'), findsOneWidget);
+    expect(find.textContaining('Illinois Extension'), findsOneWidget);
+    final saved = Backup.decode(store.exportBackup().encode());
+    expect(saved.spots.single.hasDrainageHoles, isFalse);
+    expect(saved.spots.single.withHours(5).hasDrainageHoles, isFalse);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await editAndOpen('Yes');
+    expect(find.textContaining('Empty the saucer'), findsOneWidget);
+    expect(find.textContaining('removable inner pot'), findsNothing);
+    expect(Backup.decode(store.exportBackup().encode()).spots.single.hasDrainageHoles, isTrue);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await editAndOpen('Unset');
+    expect(find.text('For ordinary pots'), findsNothing);
+    expect(find.textContaining('Your notes for'), findsNothing);
+    expect(store.activeSpot.toJson().containsKey('hasDrainageHoles'), isFalse);
+    await store.restore(saved);
+    await store.load();
+    expect(store.activeSpot.hasDrainageHoles, isFalse);
+  });
+
   testWidgets('plant details show only the active spot notes', (tester) async {
     await _boot(tester, prefs: {
       'growingSpots': jsonEncode([
-        {'name': 'Patio', 'hours': 4, 'shade': 'Awning', 'heat': 'Warm wall'},
+        {'name': 'Patio', 'hours': 4, 'shade': 'Awning', 'heat': 'Warm wall', 'hasDrainageHoles': true},
         {'name': 'Gate', 'hours': 4, 'shade': 'Tree canopy'},
         {'name': 'Yard', 'hours': 4},
       ]),
@@ -96,7 +146,9 @@ void main() {
     expect(find.text('Heat: Warm wall'), findsOneWidget);
     expect(find.textContaining('do not change the fit rating'), findsOneWidget);
 
+    expect(find.text('Pot drainage holes: Yes'), findsOneWidget);
     await switchSpot('Patio', 'Gate');
+    expect(find.text('For ordinary pots'), findsNothing);
     expect(find.text('Your notes for Gate'), findsOneWidget);
     expect(find.text('Shade: Tree canopy'), findsOneWidget);
     expect(find.text('Shade: Awning'), findsNothing);
@@ -175,6 +227,8 @@ void main() {
     final backup = Backup(plants: [], sales: [], sunHours: 4);
     final doc = jsonDecode(backup.encode()) as Map<String, dynamic>;
     doc['growingSpots'] = [{'name': 'Deck', 'hours': 9}];
+    expect(() => Backup.decode(jsonEncode(doc)), throwsFormatException);
+    doc['growingSpots'] = [{'name': 'Deck', 'hours': 4, 'hasDrainageHoles': 'false'}];
     expect(() => Backup.decode(jsonEncode(doc)), throwsFormatException);
   });
 

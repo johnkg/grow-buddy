@@ -220,13 +220,17 @@ class _SpotControls extends StatelessWidget {
             TextButton(onPressed: () => _edit(context, null), child: const Text('Add spot')),
           ],
         ),
-        if (spot.shade.isNotEmpty) Text('Shade: ${spot.shade}'),
-        if (spot.heat.isNotEmpty) Text('Heat: ${spot.heat}'),
+        ..._spotNotes(spot),
         const SizedBox(height: 12),
       ],
     );
   }
 }
+
+List<Widget> _spotNotes(GrowingSpot spot) => [
+      if (spot.shade.trim().isNotEmpty) Text('Shade: ${spot.shade}'),
+      if (spot.heat.trim().isNotEmpty) Text('Heat: ${spot.heat}'),
+    ];
 
 class _SpotDialog extends StatefulWidget {
   final GrowingSpot? original;
@@ -350,9 +354,11 @@ class PlantDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final source = guide.careSource;
-    final fit = checkFit(guide, Store.instance.sunHours);
+    final spot = Store.instance.activeSpot;
+    final notes = _spotNotes(spot);
+    final hrs = spot.hours;
+    final fit = checkFit(guide, hrs);
     final (bg, fg) = verdictColors(context, fit.verdict);
-    final hrs = Store.instance.sunHours;
     return Scaffold(
       appBar: AppBar(title: Text(guide.name)),
       floatingActionButton: FloatingActionButton.extended(
@@ -375,6 +381,29 @@ class PlantDetailScreen extends StatelessWidget {
             const SizedBox(height: 8),
             const Text('This source covers light, water and soil only. The afternoon sun rating below is a separate app estimate.'),
             const Divider(height: 32),
+          ],
+          if (notes.isNotEmpty) ...[
+            Card(
+              color: Theme.of(context).colorScheme.surfaceContainerLow,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Your notes for ${spot.name}',
+                        style: Theme.of(context).textTheme.titleMedium),
+                    const SizedBox(height: 8),
+                    ...notes,
+                    const SizedBox(height: 8),
+                    Text(
+                      'These observations do not change the fit rating or watering reminders.',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
           ],
           Text('Grow Buddy estimates', style: Theme.of(context).textTheme.titleMedium),
           const Text(

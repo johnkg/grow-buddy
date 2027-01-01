@@ -624,6 +624,7 @@ void main() {
     await tester.tap(find.text('Skip for now'));
     await tester.pumpAndSettle();
     expect(find.text('3 watering checks due'), findsOneWidget);
+    expect(find.text('No watering logged for First pot. Due date unchanged.'), findsOneWidget);
     expect(store.plants.last.lastWatered, plants.last.lastWatered);
     expect(store.plants.last.waterEveryDays, 2);
     expect(store.plants.last.logs, isEmpty);
@@ -633,6 +634,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('I watered today'));
     await tester.pumpAndSettle();
+    expect(find.textContaining('No watering logged'), findsNothing);
     expect(find.text('2 watering checks due'), findsOneWidget);
     expect(y('First pot'), greaterThan(y('Upcoming')));
     expect(y('First pot'), lessThan(y('Later pot')));
@@ -712,6 +714,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
+    expect(find.textContaining('No watering logged'), findsNothing);
+    await tester.tap(find.text('Check soil'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Skip for now'));
+    await tester.pumpAndSettle();
+    expect(find.text('No watering logged for Potty. Due date unchanged.'), findsOneWidget);
     expect(p.logs, isEmpty);
     expect(find.textContaining('3 days overdue'), findsOneWidget);
     await tester.tap(find.text('Check soil'));

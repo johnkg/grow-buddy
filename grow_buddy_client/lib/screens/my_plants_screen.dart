@@ -231,7 +231,8 @@ Future<void> _checkSoil(BuildContext context, MyPlant plant, PlantGuide? guide) 
           const Text('Skipping leaves the due date and log unchanged.'),
           if (due != null && due.daysUntil <= 0)
             Text(snoozed
-                ? 'Check paused until ${addDays(today, 1)}. No watering logged.'
+                ? 'Check paused until ${addDays(today, 1)}. '
+                  'Original due date: ${due.dueOn}. No watering logged.'
                 : 'Snooze pauses this reminder until tomorrow without logging water.'),
         ],
       ),

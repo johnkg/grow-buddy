@@ -28,22 +28,22 @@ class MyPlantsScreen extends StatelessWidget {
           );
         }
         final today = todayYmd();
-        final thirsty = plants.where((p) {
-          final st = p.watering(guideById(p.guideId), today)?.state;
-          return st == WaterState.overdue || st == WaterState.today;
-        }).length;
+        final rows = careRows(plants, today);
+        final due = rows.where((row) =>
+            row.water?.state == WaterState.overdue || row.water?.state == WaterState.today).length;
         return ListView.builder(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-          itemCount: plants.length + 1,
+          itemCount: rows.length + 1,
           itemBuilder: (context, i) {
-            if (i == 0) return _WaterBanner(count: thirsty);
-            final p = plants[i - 1];
+            if (i == 0) return _WaterBanner(count: due);
+            final row = rows[i - 1];
+            final p = row.plant;
             final g = guideById(p.guideId);
             final days = DateTime.now().difference(DateTime.parse(p.plantedOn)).inDays;
-            final water = p.watering(g, today);
+            final water = row.water;
             final ready = p.readyIn(g, today);
             final scheme = Theme.of(context).colorScheme;
-            return Padding(
+            final card = Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: Card(
                 clipBehavior: Clip.antiAlias,
@@ -75,6 +75,23 @@ class MyPlantsScreen extends StatelessWidget {
                 ),
               ),
             );
+            final startsGroup = i == 1 || rows[i - 2].water?.state != water?.state;
+            return Column(
+              key: ValueKey(p.id),
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (startsGroup)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
+                    child: Semantics(
+                      header: true,
+                      child: Text(careHeading(water?.state),
+                          style: Theme.of(context).textTheme.titleMedium),
+                    ),
+                  ),
+                card,
+              ],
+            );
           },
         );
       },
@@ -82,7 +99,7 @@ class MyPlantsScreen extends StatelessWidget {
   }
 }
 
-/// Summary of what needs water now. Hidden when nothing does.
+/// A due reminder is a prompt to check the soil.
 class _WaterBanner extends StatelessWidget {
   final int count;
   const _WaterBanner({required this.count});
@@ -112,9 +129,19 @@ class _WaterBanner extends StatelessWidget {
             ),
             const SizedBox(width: 14),
             Expanded(
-              child: Text(
-                count == 1 ? '1 plant needs water' : '$count plants need water',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(color: scheme.onPrimary),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    count == 1 ? '1 watering check due' : '$count watering checks due',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(color: scheme.onPrimary),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Check the soil first. Tap a water badge after watering to log it.',
+                    style: TextStyle(color: scheme.onPrimary),
+                  ),
+                ],
               ),
             ),
           ],

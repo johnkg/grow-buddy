@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../care.dart';
 import '../data/plant_guides.dart';
@@ -7,14 +8,63 @@ import '../widgets/text_prompt_dialog.dart';
 
 String _ymd(String iso) => iso.length >= 10 ? iso.substring(0, 10) : iso;
 
+/// Re-evaluate local calendar dates even when a care screen stays open.
+class _CareView extends StatefulWidget {
+  final Widget Function(BuildContext, String) builder;
+  const _CareView({required this.builder});
+
+  @override
+  State<_CareView> createState() => _CareViewState();
+}
+
+class _CareViewState extends State<_CareView> with WidgetsBindingObserver {
+  late Timer _midnight;
+
+  void _schedule() {
+    final now = DateTime.now();
+    final tomorrow = DateTime(now.year, now.month, now.day + 1);
+    _midnight = Timer(tomorrow.difference(now), _refresh);
+  }
+
+  void _refresh() {
+    _midnight.cancel();
+    _schedule();
+    setState(() {});
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _schedule();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _refresh();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _midnight.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: Store.instance,
+        builder: (context, _) => widget.builder(context, todayYmd()),
+      );
+}
+
 class MyPlantsScreen extends StatelessWidget {
   const MyPlantsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: Store.instance,
-      builder: (context, _) {
+    return _CareView(
+      builder: (context, today) {
         final plants = Store.instance.plants;
         if (plants.isEmpty) {
           return const Center(
@@ -27,7 +77,6 @@ class MyPlantsScreen extends StatelessWidget {
             ),
           );
         }
-        final today = todayYmd();
         final rows = careRows(plants, today);
         final due = rows.where((row) =>
             row.water?.state == WaterState.overdue || row.water?.state == WaterState.today).length;
@@ -67,7 +116,11 @@ class MyPlantsScreen extends StatelessWidget {
                   ),
                   trailing: water == null
                       ? const Icon(Icons.chevron_right)
-                      : _WaterChip(status: water, onTap: () => _checkSoil(context, p, g)),
+                      : _WaterChip(
+                          status: water,
+                          snoozed: p.snoozedOn == today,
+                          onTap: () => _checkSoil(context, p, g),
+                        ),
                   onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute<void>(builder: (_) => MyPlantDetail(plantId: p.id)),
@@ -151,10 +204,15 @@ class _WaterBanner extends StatelessWidget {
   }
 }
 
+enum _CareAction { skip, snooze, resume, watered }
+
 Future<void> _checkSoil(BuildContext context, MyPlant plant, PlantGuide? guide) async {
   // A new check supersedes any feedback from the previous one.
   ScaffoldMessenger.of(context).hideCurrentSnackBar();
-  final watered = await showDialog<bool>(
+  final today = todayYmd();
+  final due = plant.watering(guide, today);
+  final snoozed = plant.snoozedOn == today;
+  final action = await showDialog<_CareAction>(
     context: context,
     builder: (dialog) => AlertDialog(
       scrollable: true,
@@ -171,23 +229,36 @@ Future<void> _checkSoil(BuildContext context, MyPlant plant, PlantGuide? guide) 
           ],
           const SizedBox(height: 12),
           const Text('Skipping leaves the due date and log unchanged.'),
+          if (due != null && due.daysUntil <= 0)
+            Text(snoozed
+                ? 'Check paused until ${addDays(today, 1)}. No watering logged.'
+                : 'Snooze pauses this reminder until tomorrow without logging water.'),
         ],
       ),
       actions: [
         TextButton(
-          onPressed: () => Navigator.pop(dialog, false),
+          onPressed: () => Navigator.pop(dialog, _CareAction.skip),
           child: const Text('Skip for now'),
         ),
+        if (due != null && due.daysUntil <= 0)
+          TextButton(
+            onPressed: () => Navigator.pop(dialog,
+                snoozed ? _CareAction.resume : _CareAction.snooze),
+            child: Text(snoozed ? 'Undo snooze' : 'Snooze until tomorrow'),
+          ),
         FilledButton(
-          onPressed: () => Navigator.pop(dialog, true),
+          onPressed: () => Navigator.pop(dialog, _CareAction.watered),
           child: const Text('I watered today'),
         ),
       ],
     ),
   );
-  if (watered == true) {
+  if (action == _CareAction.snooze || action == _CareAction.resume) {
+    plant.snoozedOn = action == _CareAction.snooze ? todayYmd() : null;
+    await Store.instance.updatePlant();
+  } else if (action == _CareAction.watered) {
     await Store.instance.markWatered(plant);
-  } else if (watered == false && context.mounted) {
+  } else if (action == _CareAction.skip && context.mounted) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('No watering logged for ${plant.nickname}. Due date unchanged.'),
@@ -200,7 +271,8 @@ Future<void> _checkSoil(BuildContext context, MyPlant plant, PlantGuide? guide) 
 class _WaterChip extends StatelessWidget {
   final WateringStatus status;
   final VoidCallback onTap;
-  const _WaterChip({required this.status, required this.onTap});
+  final bool snoozed;
+  const _WaterChip({required this.status, required this.onTap, required this.snoozed});
 
   @override
   Widget build(BuildContext context) {
@@ -266,16 +338,14 @@ class MyPlantDetail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: Store.instance,
-      builder: (context, _) {
+    return _CareView(
+      builder: (context, today) {
         final matches = Store.instance.plants.where((x) => x.id == plantId);
         if (matches.isEmpty) {
           return Scaffold(appBar: AppBar(), body: const Center(child: Text('Plant removed')));
         }
         final p = matches.first;
         final g = guideById(p.guideId);
-        final today = todayYmd();
         final water = p.watering(g, today);
         final ready = p.readyIn(g, today);
         return Scaffold(
@@ -333,7 +403,10 @@ class MyPlantDetail extends StatelessWidget {
               if (g != null) Text('Water: ${g.water}'),
               if (water != null) ...[
                 const SizedBox(height: 8),
-                Text('Next watering: ${waterSentence(water)}'),
+                if (p.snoozedOn == today)
+                  Text('Check paused until ${addDays(today, 1)}. Original due date: ${water.dueOn}')
+                else
+                  Text('Next watering: ${waterSentence(water)}'),
                 const SizedBox(height: 4),
                 Wrap(
                   spacing: 8,

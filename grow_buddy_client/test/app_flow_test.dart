@@ -58,6 +58,60 @@ Future<void> _openSettings(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('spot sunlight can be edited, cleared and restored independently of hours',
+      (tester) async {
+    await _boot(tester, prefs: {'sunHours': 3.5});
+    final store = Store.instance;
+    final legacy = store.exportBackup().encode();
+    expect(store.activeSpot.exposure, isNull);
+
+    Future<void> tap(Finder finder) async {
+      await tester.ensureVisible(finder);
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    await tester.enterText(find.byType(TextField), 'pothos');
+    await tester.pumpAndSettle();
+    await tap(find.textContaining('Direct afternoon sun:'));
+
+    Future<void> editAndCheck(String choice, String? clue) async {
+      await tap(find.text('Edit spot'));
+      await tap(find.byKey(const Key('sunExposure')));
+      await tap(find.text(choice).last);
+      await tap(find.text('Save spot'));
+      await tap(find.widgetWithText(ListTile, 'Pothos'));
+      expect(store.sunHours, 3.5);
+      expect(find.text('Grow Buddy estimates'), findsOneWidget);
+      if (clue == null) {
+        expect(find.text('Checking light indoors'), findsNothing);
+        expect(find.textContaining('Sunlight:'), findsNothing);
+      } else {
+        expect(find.text('Sunlight: $choice'), findsOneWidget);
+        expect(find.textContaining(clue), findsOneWidget);
+        expect(find.textContaining('Light Considerations for Indoor Plants'), findsOneWidget);
+      }
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+    }
+
+    await editAndCheck('Bright indirect light', 'soft edges');
+    final saved = store.exportBackup().encode();
+    await store.load();
+    expect(store.activeSpot.withHours(2).exposure?.name, 'brightIndirect');
+    await editAndCheck('Direct sun', 'sharp shadow');
+    await editAndCheck('Low light', 'faint shadow');
+    await editAndCheck('Not set', null);
+    expect(store.activeSpot.toJson().containsKey('exposure'), isFalse);
+    await store.restore(Backup.decode(saved));
+    await store.load();
+    expect(store.activeSpot.exposure?.name, 'brightIndirect');
+    await store.restore(Backup.decode(legacy));
+    await store.load();
+    expect(store.activeSpot.exposure, isNull);
+    expect(store.sunHours, 3.5);
+  });
+
   testWidgets('pot drainage is optional, reversible and specific to a spot', (tester) async {
     await _boot(tester, prefs: {'sunHours': 3.5});
     final store = Store.instance;
@@ -111,8 +165,8 @@ void main() {
   testWidgets('plant details show only the active spot notes', (tester) async {
     await _boot(tester, prefs: {
       'growingSpots': jsonEncode([
-        {'name': 'Patio', 'hours': 4, 'shade': 'Awning', 'heat': 'Warm wall', 'hasDrainageHoles': true},
-        {'name': 'Gate', 'hours': 4, 'shade': 'Tree canopy'},
+        {'name': 'Patio', 'hours': 4, 'shade': 'Awning', 'heat': 'Warm wall', 'hasDrainageHoles': true, 'exposure': 'direct'},
+        {'name': 'Gate', 'hours': 4, 'shade': 'Tree canopy', 'exposure': 'low'},
         {'name': 'Yard', 'hours': 4},
       ]),
     });
@@ -147,7 +201,10 @@ void main() {
     expect(find.textContaining('do not change the fit rating'), findsOneWidget);
 
     expect(find.text('Pot drainage holes: Yes'), findsOneWidget);
+    expect(find.text('Sunlight: Direct sun'), findsOneWidget);
     await switchSpot('Patio', 'Gate');
+    expect(find.text('Sunlight: Low light'), findsOneWidget);
+    expect(find.text('Sunlight: Direct sun'), findsNothing);
     expect(find.text('For ordinary pots'), findsNothing);
     expect(find.text('Your notes for Gate'), findsOneWidget);
     expect(find.text('Shade: Tree canopy'), findsOneWidget);
@@ -155,6 +212,7 @@ void main() {
     expect(find.textContaining('Heat:'), findsNothing);
 
     await switchSpot('Gate', 'Yard');
+    expect(find.text('Checking light indoors'), findsNothing);
     expect(find.textContaining('Your notes for'), findsNothing);
     expect(find.textContaining('Shade:'), findsNothing);
     expect(Store.instance.sunHours, 4);
@@ -226,6 +284,8 @@ void main() {
   test('invalid growing spots cannot be imported', () {
     final backup = Backup(plants: [], sales: [], sunHours: 4);
     final doc = jsonDecode(backup.encode()) as Map<String, dynamic>;
+    doc['growingSpots'] = [{'name': 'Deck', 'hours': 4, 'exposure': 'unknown'}];
+    expect(() => Backup.decode(jsonEncode(doc)), throwsFormatException);
     doc['growingSpots'] = [{'name': 'Deck', 'hours': 9}];
     expect(() => Backup.decode(jsonEncode(doc)), throwsFormatException);
     doc['growingSpots'] = [{'name': 'Deck', 'hours': 4, 'hasDrainageHoles': 'false'}];

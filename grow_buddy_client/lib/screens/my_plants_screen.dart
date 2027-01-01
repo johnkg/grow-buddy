@@ -152,6 +152,8 @@ class _WaterBanner extends StatelessWidget {
 }
 
 Future<void> _checkSoil(BuildContext context, MyPlant plant, PlantGuide? guide) async {
+  // A new check supersedes any feedback from the previous one.
+  ScaffoldMessenger.of(context).hideCurrentSnackBar();
   final watered = await showDialog<bool>(
     context: context,
     builder: (dialog) => AlertDialog(
@@ -183,7 +185,15 @@ Future<void> _checkSoil(BuildContext context, MyPlant plant, PlantGuide? guide) 
       ],
     ),
   );
-  if (watered == true) await Store.instance.markWatered(plant);
+  if (watered == true) {
+    await Store.instance.markWatered(plant);
+  } else if (watered == false && context.mounted) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('No watering logged for ${plant.nickname}. Due date unchanged.'),
+      ),
+    );
+  }
 }
 
 /// Opens the same soil check as the plant detail screen.

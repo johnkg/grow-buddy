@@ -284,10 +284,10 @@ class _WaterChip extends StatelessWidget {
     };
     return ActionChip(
       avatar: Icon(Icons.water_drop, size: 16, color: fg),
-      label: Text(waterBadge(status), style: TextStyle(color: fg)),
+      label: Text(snoozed ? 'Snoozed' : waterBadge(status), style: TextStyle(color: fg)),
       backgroundColor: bg,
       side: BorderSide.none,
-      tooltip: 'Check soil and log watering',
+      tooltip: snoozed ? 'Snoozed until tomorrow. Tap to review.' : 'Check soil and log watering',
       onPressed: onTap,
     );
   }

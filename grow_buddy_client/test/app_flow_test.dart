@@ -58,6 +58,56 @@ Future<void> _openSettings(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('plant details show only the active spot notes', (tester) async {
+    await _boot(tester, prefs: {
+      'growingSpots': jsonEncode([
+        {'name': 'Patio', 'hours': 4, 'shade': 'Awning', 'heat': 'Warm wall'},
+        {'name': 'Gate', 'hours': 4, 'shade': 'Tree canopy'},
+        {'name': 'Yard', 'hours': 4},
+      ]),
+    });
+
+    Future<void> tap(Finder finder) async {
+      await tester.ensureVisible(finder);
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> openGuide() async {
+      await tap(find.widgetWithText(ListTile, 'Pothos'));
+      expect(find.text('Grow Buddy estimates'), findsOneWidget);
+      expect(find.text(guideById('pothos')!.careSource!.light), findsOneWidget);
+    }
+
+    Future<void> switchSpot(String from, String to) async {
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tap(find.text(from));
+      await tap(find.text(to).last);
+      await openGuide();
+    }
+
+    await tester.enterText(find.byType(TextField), 'pothos');
+    await tester.pumpAndSettle();
+    await tap(find.textContaining('Direct afternoon sun:'));
+    await openGuide();
+    expect(find.text('Your notes for Patio'), findsOneWidget);
+    expect(find.text('Shade: Awning'), findsOneWidget);
+    expect(find.text('Heat: Warm wall'), findsOneWidget);
+    expect(find.textContaining('do not change the fit rating'), findsOneWidget);
+
+    await switchSpot('Patio', 'Gate');
+    expect(find.text('Your notes for Gate'), findsOneWidget);
+    expect(find.text('Shade: Tree canopy'), findsOneWidget);
+    expect(find.text('Shade: Awning'), findsNothing);
+    expect(find.textContaining('Heat:'), findsNothing);
+
+    await switchSpot('Gate', 'Yard');
+    expect(find.textContaining('Your notes for'), findsNothing);
+    expect(find.textContaining('Shade:'), findsNothing);
+    expect(Store.instance.sunHours, 4);
+  });
+
   testWidgets('legacy spot, switching, persistence and backup restore', (tester) async {
     final plants = jsonEncode([_plant().toJson()]);
     final sales = jsonEncode([

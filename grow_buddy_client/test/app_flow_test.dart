@@ -116,6 +116,12 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
     await tap('Snoozed');
+    final reviewDay = todayYmd();
+    expect(
+      find.text('Check paused until ${addDays(reviewDay, 1)}. '
+          'Original due date: ${addDays(reviewDay, -1)}. No watering logged.'),
+      findsOneWidget,
+    );
     await tap('I watered today');
     expect(find.text('Water in 2d'), findsOneWidget);
     await tap('Water in 2d');

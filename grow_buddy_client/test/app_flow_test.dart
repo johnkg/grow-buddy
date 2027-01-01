@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grow_buddy/backup.dart';
+import 'package:grow_buddy/care.dart';
 import 'package:grow_buddy/data/plant_guides.dart';
 import 'package:grow_buddy/main.dart';
 import 'package:grow_buddy/models.dart';
@@ -557,6 +558,75 @@ void main() {
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(Store.instance.serverUrl, 'http://example.test:8787');
+  });
+
+  test('watering groups follow calendar days and keep ties in saved order', () {
+    MyPlant seed(String id) => MyPlant(
+          id: id,
+          guideId: 'unlisted',
+          nickname: id,
+          plantedOn: '2024-02-28T23:30:00',
+          waterEveryDays: 1,
+        );
+    final plants = [
+      seed('unknown')..waterEveryDays = null,
+      seed('b'),
+      seed('a')..status = 'ready',
+      seed('sold')..status = 'sold',
+    ];
+    final rows = careRows(plants, '2024-02-29');
+    expect(rows.map((r) => r.plant.id), ['b', 'a', 'unknown', 'sold']);
+    expect(rows.map((r) => r.water?.state),
+        [WaterState.today, WaterState.today, null, null]);
+    expect(careRows(plants, '2024-02-28').first.water!.state, WaterState.ok);
+    expect(careRows(plants, '2024-03-01').first.water!.daysUntil, -1);
+    expect(plants.first.id, 'unknown');
+  });
+
+  testWidgets('My plants groups restored reminders and moves only the watered plant',
+      (tester) async {
+    await _boot(tester);
+    final store = Store.instance;
+    final plants = [
+      _plant(id: 'sold', nick: 'Sold pot')..status = 'sold',
+      _plant(id: 'future', nick: 'Later pot', wateredDaysAgo: 1),
+      _plant(id: 'today', nick: 'Today pot', plantedDaysAgo: 5),
+      _plant(id: 'late', nick: 'Late pot', wateredDaysAgo: 6),
+      _plant(id: 'first', nick: 'First pot', wateredDaysAgo: 5)
+        ..waterEveryDays = 2,
+    ];
+    await store.restore(Backup.decode(jsonEncode({
+      'app': 'grow_buddy',
+      'version': 1,
+      'plants': plants.map((p) => p.toJson()).toList(),
+      'sales': [],
+      'sunHours': 3.5,
+    })));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('My plants'));
+    await tester.pumpAndSettle();
+    double y(String label) => tester.getTopLeft(find.text(label)).dy;
+    expect(find.text('3 watering checks due'), findsOneWidget);
+    final labels = [
+      'Overdue', 'First pot', 'Late pot', 'Due today', 'Today pot',
+      'Upcoming', 'Later pot', 'No reminder', 'Sold pot',
+    ];
+    for (var i = 1; i < labels.length; i++) {
+      expect(y(labels[i - 1]), lessThan(y(labels[i])));
+    }
+    expect(store.plants.every((p) => p.logs.isEmpty), isTrue);
+    await tester.tap(find.text('Overdue 3d'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 watering checks due'), findsOneWidget);
+    expect(y('First pot'), greaterThan(y('Upcoming')));
+    expect(y('First pot'), lessThan(y('Later pot')));
+    expect(find.text('Water in 2d'), findsOneWidget);
+    await store.load();
+    expect(store.plants.map((p) => p.id), plants.map((p) => p.id));
+    expect(store.plants.last.waterEveryDays, 2);
+    expect(store.plants.last.logs.single.text, 'Watered');
+    expect(store.plants.take(4).every((p) => p.logs.isEmpty), isTrue);
+    expect(store.sunHours, 3.5);
   });
 
   testWidgets(
